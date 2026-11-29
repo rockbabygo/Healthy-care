@@ -1,0 +1,3332 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>專業健康諮詢與個案追蹤系統</title>
+    <style>
+        /* ==================== 1. 核心變數與全局防溢出鎖定 ==================== */
+        :root {
+            --primary: #065f46;
+            --primary-hover: #047857;
+            --primary-light: #ecfdf5;
+            --primary-border: #a7f3d0;
+            --sage-bg: #f4f8f6;
+            --sage-border: #d1e0d8;
+            --sage-input: #b8cec2;
+            --amber: #b45309;
+            --amber-light: #fef3c7;
+            --blue: #1d4ed8;
+            --blue-light: #eff6ff;
+            --purple: #6d28d9;
+            --purple-light: #f5f3ff;
+            --danger: #dc2626;
+            --danger-light: #fef2f2;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #475569;
+            --text-muted: #94a3b8;
+            --border: #cbd5e1;
+            --radius-xl: 16px;
+            --radius-lg: 12px;
+            --radius-md: 10px;
+            --radius-sm: 6px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.45;
+            padding-bottom: 72px;
+        }
+
+        button, .pill-btn, .btn-chip, .nav-tab, .btn, .btn-sm, .btn-tool {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* ==================== 2. 頂部固定導覽列 ==================== */
+        header.app-header {
+            background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 12px 12px 10px;
+            box-shadow: 0 4px 12px rgba(6, 95, 70, 0.22);
+            width: 100%;
+        }
+
+        .header-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .app-title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .app-title {
+            font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-new-top {
+            background-color: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            color: #ffffff;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s;
+        }
+
+        .btn-new-top:hover {
+            background-color: rgba(255, 255, 255, 0.28);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .nav-tab {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 4px;
+            border: none;
+            border-radius: 999px;
+            font-size: clamp(0.76rem, 2.9vw, 0.88rem);
+            font-weight: 700;
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .nav-tab:hover {
+            background-color: rgba(255, 255, 255, 0.26);
+        }
+
+        .nav-tab.active {
+            background-color: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ==================== 3. 主容器與響應式卡片 ==================== */
+        .main-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 12px;
+            width: 100%;
+        }
+
+        @media (min-width: 640px) {
+            .main-container {
+                padding: 16px;
+            }
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            background-color: #ffffff;
+            padding: 9px 12px;
+            border-radius: var(--radius-lg);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .status-bar span {
+            min-width: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .status-bar.mode-tracking {
+            background-color: var(--blue-light);
+            border-color: #bfdbfe;
+            color: var(--blue);
+        }
+
+        .status-bar.mode-editing {
+            background-color: var(--amber-light);
+            border-color: #fde68a;
+            color: var(--amber);
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 14px;
+            margin-bottom: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: var(--shadow-md);
+            width: 100%;
+        }
+
+        @media (min-width: 640px) {
+            .card {
+                padding: 20px;
+                margin-bottom: 16px;
+            }
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+            padding-left: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .card-header.diet {
+            border-left-color: #0d9488;
+        }
+
+        .card-header.symptom {
+            border-left-color: var(--blue);
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-size: clamp(0.95rem, 3.4vw, 1.08rem);
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .card-header.diet .card-title {
+            color: #065f46;
+        }
+
+        .card-header.symptom .card-title {
+            color: var(--blue);
+        }
+
+        /* ==================== 4. 整齊對齊的基本資料網格 ==================== */
+        .form-grid-aligned {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+
+        @media (min-width: 768px) {
+            .form-grid-aligned {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .form-group label {
+            display: flex;
+            align-items: center;
+            height: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .req-star {
+            color: var(--danger);
+            font-weight: 900;
+            margin-left: 2px;
+        }
+
+        .input-field {
+            width: 100%;
+            min-width: 0;
+            height: 40px;
+            padding: 0 10px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 15px;
+            color: var(--text-main);
+            background-color: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        select.input-field {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            padding-right: 26px;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            background-color: #ffffff;
+        }
+
+        .input-field.input-error {
+            border-color: var(--danger) !important;
+            background-color: var(--danger-light) !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+        }
+
+        textarea.input-field {
+            height: auto;
+            padding: 9px 10px;
+            resize: vertical;
+            min-height: 66px;
+            line-height: 1.5;
+        }
+
+        /* ==================== 5. 飲水來源與單排喝水量控制區 ==================== */
+        .water-section {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        .pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .pill-btn {
+            height: 35px;
+            padding: 0 11px;
+            border-radius: 999px;
+            border: 1.5px solid var(--border);
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .pill-btn:active {
+            transform: scale(0.96);
+        }
+
+        .pill-btn.selected {
+            background-color: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(2, 132, 199, 0.25);
+        }
+
+        /* 獨立滿寬列：單排輸入框 + ml + 5顆等分按鈕（360px 螢幕絕不溢位） */
+        .water-single-row-block {
+            margin-top: 12px;
+            width: 100%;
+        }
+
+        .water-single-line {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: nowrap;
+            width: 100%;
+            margin-top: 2px;
+        }
+
+        .water-input-box {
+            width: 72px;
+            flex-shrink: 0;
+            height: 38px;
+            padding: 0 6px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #0369a1;
+            text-align: center;
+        }
+
+        @media (min-width: 420px) {
+            .water-input-box {
+                width: 88px;
+            }
+        }
+
+        .water-unit-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-sub);
+            flex-shrink: 0;
+            margin-right: 1px;
+        }
+
+        .btn-chip {
+            flex: 1;
+            min-width: 0;
+            height: 38px;
+            padding: 8px 2px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid #bae6fd;
+            background-color: #f0f9ff;
+            color: #0369a1;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            line-height: 1;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        @media (min-width: 420px) {
+            .btn-chip {
+                font-size: 0.82rem;
+            }
+        }
+
+        .btn-chip:hover {
+            background-color: #e0f2fe;
+        }
+
+        .btn-chip.active-chip {
+            background-color: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+        }
+
+        /* ==================== 6. 五餐飲食紀錄（柔和鼠尾草綠協調配色） ==================== */
+        .meals-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 10px;
+        }
+
+        @media (min-width: 700px) {
+            .meals-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .meal-box {
+            background-color: var(--sage-bg);
+            border: 1.5px solid var(--sage-border);
+            border-radius: var(--radius-lg);
+            padding: 10px 11px;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .meal-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            flex-wrap: nowrap;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+
+        .meal-badge {
+            font-size: 0.86rem;
+            font-weight: 800;
+            color: var(--primary);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .meal-portions-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .portion-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+        }
+
+        .portion-control input {
+            width: 46px;
+            height: 32px;
+            padding: 0 3px;
+            border: 1.5px solid var(--sage-input);
+            border-radius: var(--radius-sm);
+            background-color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-main);
+            text-align: center;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .portion-control input:focus {
+            border-color: var(--primary);
+        }
+
+        .meal-food-input {
+            width: 100%;
+            min-width: 0;
+            height: 38px;
+            padding: 0 10px;
+            border: 1.5px solid var(--sage-input);
+            border-radius: var(--radius-md);
+            background-color: #ffffff;
+            font-size: 14.5px;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .meal-food-input:focus {
+            border-color: var(--primary);
+        }
+
+        /* 即時總份數摘要列 */
+        .live-macro-bar {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .live-macro-pill {
+            background-color: var(--primary-light);
+            border: 1.5px solid var(--primary-border);
+            border-radius: var(--radius-md);
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .live-macro-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #064e3b;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .live-macro-val {
+            font-size: 0.96rem;
+            font-weight: 900;
+            color: var(--primary);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* 底部必填澱粉與油脂（2欄等寬） */
+        .required-macro-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        /* ==================== 7. 健康狀況自主檢視（可自由新增/刪減＋代碼開關） ==================== */
+        .symptom-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 8px 10px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+        }
+
+        .symptom-tool-btns {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tool {
+            height: 32px;
+            padding: 0 10px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1.5px solid #cbd5e1;
+            background-color: #ffffff;
+            color: var(--text-main);
+            transition: all 0.15s;
+        }
+
+        .btn-tool.add-sym {
+            border-color: #93c5fd;
+            background-color: var(--blue-light);
+            color: var(--blue);
+        }
+
+        .btn-tool.edit-sym.active {
+            border-color: #f59e0b;
+            background-color: var(--amber-light);
+            color: var(--amber);
+        }
+
+        .btn-tool.reset-sym {
+            border-color: #e2e8f0;
+            color: var(--text-sub);
+        }
+
+        .toggle-wrapper {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .toggle-label-text {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            white-space: nowrap;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 34px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #cbd5e1;
+            transition: 0.2s;
+            border-radius: 999px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 12px;
+            width: 12px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.2s;
+            border-radius: 50%;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+
+        .switch input:checked + .slider {
+            background-color: var(--blue);
+        }
+
+        .switch input:checked + .slider:before {
+            transform: translateX(16px);
+        }
+
+        /* 病症響應式網格：手機2欄、小平板3欄、平板/桌機5欄 */
+        .symptoms-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            align-items: stretch;
+        }
+
+        @media (min-width: 540px) {
+            .symptoms-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (min-width: 768px) {
+            .symptoms-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+
+        .symptom-card {
+            position: relative;
+            min-width: 0;
+            padding: 8px 6px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid #e2e8f0;
+            background-color: #ffffff;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            min-height: 44px;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .symptom-card.has-codes {
+            min-height: 68px;
+            justify-content: space-between;
+            padding: 8px 5px 7px;
+        }
+
+        .symptom-card.manage-mode {
+            padding-top: 24px;
+            border-style: dashed;
+            border-color: #f59e0b;
+        }
+
+        .symptom-card:hover {
+            border-color: #93c5fd;
+            background-color: var(--blue-light);
+        }
+
+        .symptom-card:active {
+            transform: scale(0.97);
+        }
+
+        .symptom-card.selected {
+            background-color: var(--blue);
+            border-color: var(--blue);
+            color: #ffffff;
+            box-shadow: 0 3px 8px rgba(29, 78, 216, 0.22);
+        }
+
+        .sym-manage-actions {
+            position: absolute;
+            top: 3px;
+            right: 4px;
+            display: flex;
+            gap: 4px;
+            z-index: 5;
+        }
+
+        .sym-mini-btn {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: none;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .sym-mini-edit {
+            background-color: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fcd34d;
+        }
+
+        .sym-mini-del {
+            background-color: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+        }
+
+        .sym-name {
+            width: 100%;
+            text-align: center;
+            font-size: 0.84rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sym-sub-codes {
+            width: 100%;
+            text-align: center;
+            font-size: 0.68rem;
+            font-weight: 700;
+            line-height: 1.28;
+            padding: 3px 4px;
+            border-radius: 5px;
+            background-color: #f1f5f9;
+            color: #334155;
+            min-height: 28px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sym-sub-codes .code-line {
+            display: block;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .symptom-card.selected .sym-sub-codes {
+            background-color: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        /* ==================== 8. 底部操作按鈕組 ==================== */
+        .action-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr);
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            width: 100%;
+            min-width: 0;
+            height: 44px;
+            padding: 0 6px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: clamp(0.76rem, 2.8vw, 0.88rem);
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(6, 95, 70, 0.2);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        .btn-danger-outline {
+            background-color: #ffffff;
+            border: 1.5px solid #fca5a5;
+            color: var(--danger);
+        }
+
+        .btn-danger-outline:hover {
+            background-color: var(--danger-light);
+        }
+
+        /* ==================== 9. 分頁二：分析報告（無諮詢建議框，清爽金字塔） ==================== */
+        .report-summary-card {
+            background-color: var(--primary-light);
+            border: 1.5px solid var(--primary-border);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            font-size: 0.84rem;
+            color: #064e3b;
+            line-height: 1.6;
+        }
+
+        .report-summary-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 4px 14px;
+        }
+
+        @media (min-width: 640px) {
+            .report-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        .report-actions-bar {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .pyramid-wrapper {
+            background: linear-gradient(180deg, #fefce8 0%, #ffffff 45%, #fef9c3 100%);
+            border: 1.5px solid #fde047;
+            border-radius: var(--radius-xl);
+            padding: 14px 8px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+            overflow: hidden;
+        }
+
+        @media (min-width: 640px) {
+            .pyramid-wrapper {
+                padding: 18px 14px;
+            }
+        }
+
+        .pyramid-heading {
+            text-align: center;
+            font-size: clamp(1.02rem, 3.8vw, 1.24rem);
+            font-weight: 900;
+            color: #065f46;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .pyramid-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-bottom: 10px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .legend-swatch {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        .pyramid-svg-container {
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+        }
+
+        .pyramid-svg-container svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .pyramid-motto {
+            margin-top: 10px;
+            padding: 9px 10px;
+            background-color: #fef08a;
+            border-radius: var(--radius-md);
+            text-align: center;
+            font-size: clamp(0.84rem, 3vw, 0.96rem);
+            font-weight: 800;
+            color: #713f12;
+            letter-spacing: 1px;
+        }
+
+        /* 營養素需求排行 */
+        .nutrient-item-card {
+            border: 1.5px solid #e2e8f0;
+            border-radius: var(--radius-lg);
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            background-color: #ffffff;
+        }
+
+        .nutrient-item-card.tier-high {
+            border-left: 5px solid #dc2626;
+            background-color: #fffafa;
+        }
+
+        .nutrient-item-card.tier-mid {
+            border-left: 5px solid #059669;
+        }
+
+        .nutrient-item-card.tier-low {
+            border-left: 5px solid #94a3b8;
+        }
+
+        .nut-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px;
+        }
+
+        .nut-item-name {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .rec-badge {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .rec-high { background-color: #fee2e2; color: #b91c1c; }
+        .rec-mid { background-color: #d1fae5; color: #065f46; }
+        .rec-low { background-color: #f1f5f9; color: #475569; }
+
+        .nut-count-pill {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            background-color: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .nut-item-benefit {
+            font-size: 0.82rem;
+            color: var(--text-sub);
+            line-height: 1.5;
+        }
+
+        /* ==================== 10. 分頁三：個案追蹤庫時間軸（直接輸入諮詢建議版面） ==================== */
+        .cases-toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            width: 100%;
+        }
+
+        .cases-toolbar input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .client-profile-card {
+            border: 1.5px solid #cbd5e1;
+            border-radius: var(--radius-lg);
+            margin-bottom: 12px;
+            background-color: #ffffff;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .client-profile-header {
+            padding: 12px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            background-color: #ffffff;
+        }
+
+        .client-profile-header:hover {
+            background-color: #f8fafc;
+        }
+
+        .client-main-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .client-main-info h3 {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .visit-count-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            padding: 1px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .client-sub-meta {
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .client-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-sm {
+            height: 32px;
+            padding: 0 10px;
+            border-radius: var(--radius-sm);
+            font-size: 0.76rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-track {
+            background-color: var(--blue-light);
+            color: var(--blue);
+            border: 1px solid #bfdbfe;
+        }
+
+        .btn-track:hover {
+            background-color: var(--blue);
+            color: #ffffff;
+        }
+
+        .btn-del-client {
+            background-color: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .btn-del-client:hover {
+            background-color: var(--danger);
+            color: #ffffff;
+        }
+
+        /* 時間軸抽屜 */
+        .timeline-drawer {
+            background-color: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            padding: 12px 12px 12px 24px;
+            position: relative;
+        }
+
+        .timeline-drawer::before {
+            content: "";
+            position: absolute;
+            left: 13px;
+            top: 16px;
+            bottom: 16px;
+            width: 2px;
+            background-color: #cbd5e1;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -15px;
+            top: 14px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            border: 2px solid #ffffff;
+            box-shadow: 0 0 0 2px var(--primary-border);
+        }
+
+        .timeline-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 10px 12px;
+        }
+
+        .timeline-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .timeline-date {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .timeline-summary {
+            font-size: 0.78rem;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+            line-height: 1.55;
+        }
+
+        .timeline-summary-line {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 紫色諮詢建議框（儲存後隱藏白色輸入框，僅保留紫色框顯示文字） */
+        .timeline-advice-box {
+            background-color: var(--purple-light);
+            border: 1px solid #ddd6fe;
+            border-radius: var(--radius-md);
+            padding: 10px 11px;
+            margin-bottom: 10px;
+        }
+
+        .timeline-advice-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .timeline-advice-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .timeline-advice-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #5b21b6;
+            white-space: nowrap;
+        }
+
+        .advice-saved-badge {
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+            white-space: nowrap;
+        }
+
+        .btn-advice-save {
+            height: 26px;
+            padding: 0 11px;
+            border-radius: 999px;
+            border: none;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            background-color: #7c3aed;
+            color: #ffffff;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .btn-advice-save:hover {
+            background-color: #6d28d9;
+        }
+
+        .btn-advice-edit {
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            border: 1px solid #c4b5fd;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            background-color: rgba(255, 255, 255, 0.65);
+            color: #5b21b6;
+            transition: background 0.15s;
+            flex-shrink: 0;
+        }
+
+        .btn-advice-edit:hover {
+            background-color: #ede9fe;
+        }
+
+        .timeline-advice-saved-text {
+            font-size: 0.84rem;
+            color: #3b0764;
+            line-height: 1.55;
+            white-space: pre-wrap;
+            word-break: break-word;
+            padding-top: 2px;
+        }
+
+        .timeline-advice-textarea {
+            width: 100%;
+            min-height: 64px;
+            padding: 8px 10px;
+            border: 1.5px solid #c4b5fd;
+            border-radius: var(--radius-sm);
+            background-color: #ffffff;
+            font-size: 14px;
+            color: #1e1b4b;
+            line-height: 1.5;
+            resize: vertical;
+            outline: none;
+        }
+
+        .timeline-advice-textarea:focus {
+            border-color: #6d28d9;
+            box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.15);
+        }
+
+        .timeline-btns {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        /* ==================== 11. Modal 與 Toast 提示 ==================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.62);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 9999;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-dialog {
+            background-color: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            max-height: 88vh;
+            overflow-y: auto;
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .modal-msg {
+            font-size: 0.88rem;
+            color: var(--text-sub);
+            line-height: 1.55;
+            margin-bottom: 18px;
+            white-space: pre-line;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .nut-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 5px;
+            max-height: 210px;
+            overflow-y: auto;
+            padding: 6px;
+            background-color: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            margin-top: 4px;
+        }
+
+        .nut-pick-chip {
+            height: 32px;
+            padding: 0 4px;
+            border-radius: var(--radius-sm);
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: var(--text-main);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nut-pick-chip.picked {
+            background-color: var(--blue);
+            border-color: var(--blue);
+            color: #ffffff;
+        }
+
+        .custom-nut-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .custom-nut-row input {
+            flex: 1;
+            min-width: 0;
+            height: 36px;
+            font-size: 14px;
+        }
+
+        .toast-msg {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #0f172a;
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            z-index: 10000;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            max-width: 90vw;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .empty-placeholder {
+            text-align: center;
+            padding: 32px 14px;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: var(--radius-lg);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media print {
+            header.app-header, .report-actions-bar, .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff;
+                padding-bottom: 0;
+            }
+            .main-container {
+                max-width: 100%;
+                padding: 0;
+            }
+            .card {
+                box-shadow: none;
+                border: 1px solid #cbd5e1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 全域 Toast 提示訊息 -->
+    <div id="toast" class="toast-msg hidden">提示訊息</div>
+
+    <!-- 全域自訂確認/提醒視窗 -->
+    <div id="custom-modal" class="modal-overlay hidden">
+        <div class="modal-dialog" style="max-width: 350px;">
+            <div class="modal-title" id="modal-title">系統提示</div>
+            <div class="modal-msg" id="modal-body">內容</div>
+            <div class="modal-footer">
+                <button type="button" id="modal-cancel" class="btn-sm btn-secondary hidden" onclick="resolveModal(false)">取消</button>
+                <button type="button" id="modal-ok" class="btn-sm btn-primary" onclick="resolveModal(true)">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增 / 編輯病症與對應營養素 Modal -->
+    <div id="symptom-editor-modal" class="modal-overlay hidden">
+        <div class="modal-dialog">
+            <div class="modal-title" id="sym-modal-title">新增健康狀況項目</div>
+            <div class="form-group">
+                <label for="sym-edit-name">病症／健康狀況名稱<span class="req-star">*</span></label>
+                <input type="text" id="sym-edit-name" class="input-field" style="height: 38px;" placeholder="例：腰痠背痛、容易焦慮">
+            </div>
+            <div class="form-group" style="margin-top: 10px;">
+                <label>點選關聯營養素（可複選）</label>
+                <div id="sym-nut-picker" class="nut-picker-grid"></div>
+                <div class="custom-nut-row">
+                    <input type="text" id="sym-custom-nut-input" class="input-field" placeholder="輸入自訂營養素代碼或名稱">
+                    <button type="button" class="btn-sm btn-primary" style="height: 36px; padding: 0 12px;" onclick="addCustomNutrientTag()">＋ 加入</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-sm btn-secondary" onclick="closeSymptomEditorModal()">取消</button>
+                <button type="button" class="btn-sm btn-primary" onclick="saveSymptomFromModal()">儲存項目</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 頂部固定導覽列 -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="app-title-row">
+                <div class="app-title">🩺 健康諮詢與個案追蹤系統</div>
+                <button type="button" class="btn-new-top" onclick="confirmStartNewClient()">＋ 建立新客戶</button>
+            </div>
+            <nav class="nav-tabs">
+                <button type="button" id="tab-survey" class="nav-tab active" onclick="switchTab('survey')">問卷填寫</button>
+                <button type="button" id="tab-report" class="nav-tab" onclick="switchTab('report')">分析報告</button>
+                <button type="button" id="tab-cases" class="nav-tab" onclick="switchTab('cases')">個案追蹤庫 (<span id="total-clients-badge">0</span>)</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-container">
+
+        <!-- ==================== 分頁一：問卷填寫 ==================== -->
+        <section id="panel-survey">
+            <div id="status-bar" class="status-bar">
+                <span id="status-mode-text">建立全新客戶檔案</span>
+                <span id="status-symptom-count" style="color: var(--blue);">已勾選 0 項</span>
+            </div>
+
+            <!-- 1. 客戶基本資料與飲水習慣 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">1. 客戶基本資料與飲水習慣</div>
+                </div>
+
+                <div class="form-grid-aligned">
+                    <div class="form-group">
+                        <label for="inp-name">姓名<span class="req-star">*</span></label>
+                        <input type="text" id="inp-name" class="input-field" placeholder="請輸入姓名" oninput="clearFieldError('inp-name')">
+                    </div>
+                    <div class="form-group">
+                        <label for="inp-sex">性別<span class="req-star">*</span></label>
+                        <select id="inp-sex" class="input-field" onchange="clearFieldError('inp-sex')">
+                            <option value="">請選擇</option>
+                            <option value="男">男</option>
+                            <option value="女">女</option>
+                            <option value="小孩">小孩</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="inp-age">年齡</label>
+                        <input type="number" id="inp-age" class="input-field" placeholder="歲" min="0" max="130">
+                    </div>
+                    <div class="form-group">
+                        <label for="inp-date">諮詢日期</label>
+                        <input type="date" id="inp-date" class="input-field">
+                    </div>
+                    <div class="form-group">
+                        <label for="inp-height">身高 (cm)</label>
+                        <input type="number" id="inp-height" class="input-field" placeholder="cm" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="inp-weight">體重 (kg)<span class="req-star">*</span></label>
+                        <input type="number" id="inp-weight" class="input-field" placeholder="kg" step="0.1" min="1" oninput="clearFieldError('inp-weight')">
+                    </div>
+                    <div class="form-group">
+                        <label for="inp-job">工作性質</label>
+                        <input type="text" id="inp-job" class="input-field" placeholder="久坐、輪班">
+                    </div>
+                    <div class="form-group">
+                        <label for="inp-bedtime">就寢時間</label>
+                        <input type="time" id="inp-bedtime" class="input-field">
+                    </div>
+                </div>
+
+                <div class="water-section">
+                    <div class="form-group">
+                        <label>日常飲水來源 (可多選)</label>
+                        <div id="water-source-pills" class="pill-group"></div>
+                    </div>
+
+                    <!-- 獨立換行且單排顯示的每日喝水量 -->
+                    <div class="water-single-row-block">
+                        <div class="form-group">
+                            <label for="inp-water-ml">每天大約喝多少水<span class="req-star">*</span></label>
+                            <div class="water-single-line" id="water-quick-chips">
+                                <input type="number" id="inp-water-ml" class="input-field water-input-box" placeholder="輸入" min="0" step="50" oninput="onWaterInputChange()">
+                                <span class="water-unit-label">ml</span>
+                                <button type="button" class="btn-chip" data-ml="1000" onclick="setWaterMl(1000)">1000</button>
+                                <button type="button" class="btn-chip" data-ml="1500" onclick="setWaterMl(1500)">1500</button>
+                                <button type="button" class="btn-chip" data-ml="2000" onclick="setWaterMl(2000)">2000</button>
+                                <button type="button" class="btn-chip" data-ml="2500" onclick="setWaterMl(2500)">2500</button>
+                                <button type="button" class="btn-chip" data-ml="3000" onclick="setWaterMl(3000)">3000</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 14px;">
+                    <label for="inp-supplement">現正補充營養品習慣</label>
+                    <textarea id="inp-supplement" class="input-field" placeholder="記錄目前使用的保健品品牌或種類..."></textarea>
+                </div>
+            </div>
+
+            <!-- 2. 五餐飲食紀錄（柔和鼠尾草綠協調配色 ＋ 上方份數排版） -->
+            <div class="card">
+                <div class="card-header diet">
+                    <div class="card-title">2. 五餐飲食紀錄</div>
+                </div>
+
+                <div class="meals-grid">
+                    <!-- 早餐 -->
+                    <div class="meal-box">
+                        <div class="meal-top-row">
+                            <span class="meal-badge">🌅 早餐</span>
+                            <div class="meal-portions-group">
+                                <label class="portion-control">蛋白質<input type="number" id="meal-brk-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <label class="portion-control">纖維質<input type="number" id="meal-brk-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                            </div>
+                        </div>
+                        <input type="text" id="meal-brk-text" class="meal-food-input" placeholder="輸入早餐內容">
+                    </div>
+
+                    <!-- 午餐 -->
+                    <div class="meal-box">
+                        <div class="meal-top-row">
+                            <span class="meal-badge">☀️ 午餐</span>
+                            <div class="meal-portions-group">
+                                <label class="portion-control">蛋白質<input type="number" id="meal-lun-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <label class="portion-control">纖維質<input type="number" id="meal-lun-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                            </div>
+                        </div>
+                        <input type="text" id="meal-lun-text" class="meal-food-input" placeholder="輸入午餐內容">
+                    </div>
+
+                    <!-- 下午茶 -->
+                    <div class="meal-box">
+                        <div class="meal-top-row">
+                            <span class="meal-badge">☕ 下午茶</span>
+                            <div class="meal-portions-group">
+                                <label class="portion-control">蛋白質<input type="number" id="meal-tea-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <label class="portion-control">纖維質<input type="number" id="meal-tea-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                            </div>
+                        </div>
+                        <input type="text" id="meal-tea-text" class="meal-food-input" placeholder="輸入下午茶內容">
+                    </div>
+
+                    <!-- 晚餐 -->
+                    <div class="meal-box">
+                        <div class="meal-top-row">
+                            <span class="meal-badge">🌙 晚餐</span>
+                            <div class="meal-portions-group">
+                                <label class="portion-control">蛋白質<input type="number" id="meal-din-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <label class="portion-control">纖維質<input type="number" id="meal-din-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                            </div>
+                        </div>
+                        <input type="text" id="meal-din-text" class="meal-food-input" placeholder="輸入晚餐內容">
+                    </div>
+
+                    <!-- 宵夜 -->
+                    <div class="meal-box">
+                        <div class="meal-top-row">
+                            <span class="meal-badge">🌃 宵夜</span>
+                            <div class="meal-portions-group">
+                                <label class="portion-control">蛋白質<input type="number" id="meal-sup-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <label class="portion-control">纖維質<input type="number" id="meal-sup-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                            </div>
+                        </div>
+                        <input type="text" id="meal-sup-text" class="meal-food-input" placeholder="輸入宵夜內容">
+                    </div>
+                </div>
+
+                <!-- 五餐即時總份數摘要列 -->
+                <div class="live-macro-bar">
+                    <div class="live-macro-pill">
+                        <span class="live-macro-label">五餐蛋白質總計</span>
+                        <span class="live-macro-val" id="sum-protein-display">0 份</span>
+                    </div>
+                    <div class="live-macro-pill">
+                        <span class="live-macro-label">五餐纖維質總計</span>
+                        <span class="live-macro-val" id="sum-fiber-display">0 份</span>
+                    </div>
+                </div>
+
+                <!-- 底部必填澱粉與油脂（2欄等寬） -->
+                <div class="required-macro-row">
+                    <div class="form-group">
+                        <label for="inp-starch-total">全日澱粉份數<span class="req-star">*</span></label>
+                        <input type="number" id="inp-starch-total" class="input-field" style="background:#ffffff;font-weight:700;" placeholder="請輸入份數" min="0" step="0.5" oninput="clearFieldError('inp-starch-total')">
+                    </div>
+                    <div class="form-group">
+                        <label for="inp-fat-total">全日油脂份數<span class="req-star">*</span></label>
+                        <input type="number" id="inp-fat-total" class="input-field" style="background:#ffffff;font-weight:700;" placeholder="請輸入份數" min="0" step="0.5" oninput="clearFieldError('inp-fat-total')">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 健康狀況自主檢視 -->
+            <div class="card">
+                <div class="card-header symptom">
+                    <div class="card-title">3. 健康狀況自主檢視</div>
+                    <label class="toggle-wrapper">
+                        <span class="toggle-label-text" id="code-toggle-label">顯示關聯營養素</span>
+                        <span class="switch">
+                            <input type="checkbox" id="toggle-nut-codes" onchange="toggleCodeVisibility()">
+                            <span class="slider"></span>
+                        </span>
+                    </label>
+                </div>
+
+                <!-- 工具列 -->
+                <div class="symptom-toolbar">
+                    <div class="symptom-tool-btns">
+                        <button type="button" class="btn-tool add-sym" onclick="openSymptomEditorModal(null)">➕ 新增病症</button>
+                        <button type="button" id="btn-toggle-manage-sym" class="btn-tool edit-sym" onclick="toggleSymptomManageMode()">⚙️ 編輯/刪減</button>
+                        <button type="button" class="btn-tool reset-sym" onclick="confirmResetDefaultSymptoms()">↺ 恢復預設</button>
+                    </div>
+                    <span style="font-size:0.74rem;color:var(--text-muted);font-weight:700;" id="total-sym-items-label">共 60 項</span>
+                </div>
+
+                <div id="symptoms-container" class="symptoms-grid"></div>
+
+                <div class="action-grid">
+                    <button type="button" class="btn btn-primary" onclick="saveAndGoReport()">儲存並看分析報告</button>
+                    <button type="button" class="btn btn-secondary" onclick="saveRecordOnly()">儲存個案</button>
+                    <button type="button" class="btn btn-danger-outline" onclick="confirmResetCurrentRecord()">清空重填</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁二：分析報告 ==================== -->
+        <section id="panel-report" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">全方位健康營養與飲食評估報告</div>
+                </div>
+
+                <div id="report-summary-box" class="report-summary-card"></div>
+
+                <div class="report-actions-bar no-print">
+                    <button type="button" class="btn btn-primary" onclick="copyLineReport()">📋 複製 LINE 報告</button>
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
+                </div>
+
+                <!-- 五層連續平滑填滿三角形飲食金字塔 -->
+                <div class="pyramid-wrapper">
+                    <div class="pyramid-heading">⚖️ 均衡的飲食</div>
+                    <div class="pyramid-legend">
+                        <span class="legend-item"><i class="legend-swatch" style="background:#10b981;"></i>達標填滿</span>
+                        <span class="legend-item"><i class="legend-swatch" style="border:1.5px solid #cbd5e1;background:#ffffff;"></i>未達標準缺口</span>
+                        <span class="legend-item"><i class="legend-swatch" style="background:#ea580c;"></i>超過標準溢出</span>
+                    </div>
+
+                    <div id="pyramid-svg-box" class="pyramid-svg-container"></div>
+
+                    <div class="pyramid-motto">重視飲食生活，就是重視生命</div>
+                </div>
+
+                <div style="font-size: 0.96rem; font-weight: 800; color: var(--text-main); margin-bottom: 10px;">
+                    ▼ 核心營養素需求排行
+                </div>
+                <div id="report-nutrients-container"></div>
+
+                <div class="no-print" style="margin-top: 14px;">
+                    <button type="button" class="btn btn-secondary" onclick="switchTab('survey')">返回修改</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 分頁三：個案追蹤庫 ==================== -->
+        <section id="panel-cases" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">客戶建檔與持續追蹤資料庫</div>
+                </div>
+
+                <div class="cases-toolbar">
+                    <input type="text" id="search-client-input" class="input-field" placeholder="搜尋客戶姓名..." oninput="renderClientProfiles()">
+                    <button type="button" class="btn btn-primary" style="width: auto; padding: 0 14px;" onclick="confirmStartNewClient()">＋ 新客戶</button>
+                </div>
+
+                <div id="clients-list-container"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* ==================== 1. 完整知識庫與預設 60 項病症資料庫 ==================== */
+        const WATER_OPTIONS = [
+            "自來水煮開", "RO水", "電解水", "純水", "茶", "咖啡", "能量水", "礦泉水", "飲料", "eSpring"
+        ];
+
+        const DEFAULT_SYMPTOMS_DB = [
+            { id: 1, name: "口乾舌燥", nuts: ["A", "B", "C", "E", "Ca", "W"] },
+            { id: 2, name: "重口味", nuts: ["P", "A", "B", "C", "Ca"] },
+            { id: 3, name: "氣重", nuts: ["P", "A", "B", "Ca", "酵素", "益生菌"] },
+            { id: 4, name: "牙齦出血", nuts: ["P", "C", "Ca"] },
+            { id: 5, name: "胃口不好", nuts: ["P", "B", "卵磷脂", "酵素"] },
+            { id: 6, name: "時常打嗝", nuts: ["P", "B", "Ca", "O", "酵素"] },
+            { id: 7, name: "消化不良、脹氣", nuts: ["P", "B", "DX", "酵素"] },
+            { id: 8, name: "肝炎", nuts: ["P", "A", "B", "C", "E", "DX", "卵磷脂", "Z"] },
+            { id: 9, name: "脂肪肝", nuts: ["P", "B", "C", "E", "DX", "大蒜", "卵磷脂", "W", "Z"] },
+            { id: 10, name: "易腹瀉", nuts: ["P", "A", "卵磷脂", "纖維", "益生菌"] },
+            { id: 11, name: "便秘、痔瘡", nuts: ["P", "Ca", "卵磷脂", "纖維", "W"] },
+            { id: 12, name: "時常服藥", nuts: ["P", "B", "C", "酵素", "益生菌"] },
+            { id: 13, name: "血壓異常", nuts: ["P", "B", "Ca", "DX", "Q10", "魚油", "卵磷脂", "纖維", "W", "Z"] },
+            { id: 14, name: "血脂異常", nuts: ["P", "DX", "魚油", "卵磷脂", "纖維", "茶", "W", "Z"] },
+            { id: 15, name: "膽固醇異常", nuts: ["P", "DX", "魚油", "卵磷脂", "大蒜", "纖維", "茶", "W", "Z"] },
+            { id: 16, name: "血糖異常", nuts: ["P", "B", "C", "Ca", "DX", "魚油", "卵磷脂", "纖維", "W", "Z"] },
+            { id: 17, name: "貧血", nuts: ["P", "B", "C", "E", "鐵", "W", "Z"] },
+            { id: 18, name: "手腳冰冷", nuts: ["P", "E", "魚油", "卵磷脂", "W"] },
+            { id: 19, name: "靜脈曲張", nuts: ["P", "C", "E", "Ca", "W"] },
+            { id: 20, name: "易瘀血", nuts: ["P", "C", "E", "Ca"] },
+            { id: 21, name: "心悸、胸悶", nuts: ["P", "B", "E", "Ca", "纖維", "DX", "Q10"] },
+            { id: 22, name: "過重", nuts: ["P", "A", "B", "C", "DX", "纖維", "卵磷脂"] },
+            { id: 23, name: "免疫異常", nuts: ["P", "A", "B", "C", "Ca", "DX", "益生菌", "W", "Z"] },
+            { id: 24, name: "過敏性鼻炎", nuts: ["P", "A", "B", "C", "E", "纖維", "益生菌"] },
+            { id: 25, name: "耳鳴、暈眩", nuts: ["P", "B", "Ca", "魚油", "卵磷脂", "管"] },
+            { id: 26, name: "水腫", nuts: ["P", "B", "C", "DX"] },
+            { id: 27, name: "頻尿、夜尿", nuts: ["P", "B", "C", "Ca", "卵磷脂", "W"] },
+            { id: 28, name: "攝護腺問題", nuts: ["P", "A", "C", "DX", "大蒜", "W"] },
+            { id: 29, name: "白帶、搔癢", nuts: ["P", "A", "B", "C", "E", "益生菌"] },
+            { id: 30, name: "經期不順、疼痛", nuts: ["P", "B", "C", "Ca", "月", "魚油"] },
+            { id: 31, name: "懷孕", nuts: ["P", "E", "Ca", "DX", "鐵", "魚油", "卵磷脂"] },
+            { id: 32, name: "肌瘤、囊腫", nuts: ["P", "A", "C", "E", "Ca", "DX", "W"] },
+            { id: 33, name: "生殖器疼痛", nuts: ["P", "A", "C", "E", "益生菌"] },
+            { id: 34, name: "害喜", nuts: ["P", "B", "Ca", "卵磷脂"] },
+            { id: 35, name: "不易受孕", nuts: ["P", "A", "E", "DX", "卵磷脂", "月"] },
+            { id: 36, name: "更年期", nuts: ["P", "B", "Ca", "E", "DX", "月", "魚油"] },
+            { id: 37, name: "易打呵欠", nuts: ["P", "B", "C", "DX", "纖維", "W", "Z"] },
+            { id: 38, name: "易疲累", nuts: ["P", "B", "DX", "酵素", "卵磷脂", "W", "Z"] },
+            { id: 39, name: "易生氣", nuts: ["P", "B", "Ca", "Z"] },
+            { id: 40, name: "易抽筋", nuts: ["P", "B", "Ca", "W"] },
+            { id: 41, name: "眼睛疲勞乾澀", nuts: ["P", "A", "B", "E", "W", "魚油", "晶明"] },
+            { id: 42, name: "乾眼症、白內障", nuts: ["P", "A", "B", "C", "Ca", "DX", "E", "晶明"] },
+            { id: 43, name: "易感冒、感染", nuts: ["P", "A", "B", "C", "E", "DX", "益生菌", "紫", "酵素"] },
+            { id: 44, name: "濕疹、異位性皮膚炎", nuts: ["P", "A", "B", "C", "E", "魚油", "卵磷脂", "益生菌"] },
+            { id: 45, name: "易掉髮、頭髮易斷裂", nuts: ["P", "A", "B", "E", "DX", "卵磷脂", "管"] },
+            { id: 46, name: "頭皮屑", nuts: ["A", "B", "E", "卵磷脂"] },
+            { id: 47, name: "皮膚粗糙、過敏", nuts: ["P", "A", "B", "C", "E", "魚油", "美", "益生菌"] },
+            { id: 48, name: "青春痘、粉刺", nuts: ["P", "A", "B", "C", "E", "卵磷脂", "益生菌", "W", "Z"] },
+            { id: 49, name: "壓力熬夜", nuts: ["P", "B", "C", "DX", "W", "Z"] },
+            { id: 50, name: "偏頭痛", nuts: ["P", "B", "C", "Ca", "卵磷脂"] },
+            { id: 51, name: "暈車、暈機", nuts: ["P", "B"] },
+            { id: 52, name: "記憶力減退", nuts: ["P", "B", "魚油", "卵磷脂", "管"] },
+            { id: 53, name: "關節痠痛", nuts: ["P", "B", "C", "Ca", "魚油", "酸"] },
+            { id: 54, name: "骨質疏鬆", nuts: ["P", "C", "Ca"] },
+            { id: 55, name: "睡眠障礙", nuts: ["P", "B", "Ca", "DX", "益生菌"] },
+            { id: 56, name: "黑斑", nuts: ["P", "C", "E", "卵磷脂", "W"] },
+            { id: 57, name: "指甲變形", nuts: ["P", "Ca", "DX"] },
+            { id: 58, name: "灰指(趾)甲", nuts: ["P", "B", "DX", "蒜", "魚油", "酵素"] },
+            { id: 59, name: "富貴手", nuts: ["P", "A", "B", "DX", "W"] },
+            { id: 60, name: "腳跟乾裂", nuts: ["P", "A", "B", "E", "DX"] }
+        ];
+
+        const NUTRIENT_DETAILS = {
+            "P": { name: "優質蛋白質", benefit: "構成肌肉、皮膚、酵素與免疫抗體的核心原料，幫助修復受損細胞組織。" },
+            "A": { name: "維生素A", benefit: "維護全身肌膚與黏膜組織健康，強化呼吸道與消化道防禦屏障，保護暗處視覺。" },
+            "B": { name: "維生素B群", benefit: "能量轉換與新陳代謝的關鍵輔酶，穩定神經系統，對抗疲勞與熬夜壓力。" },
+            "C": { name: "維生素C", benefit: "促進膠原蛋白合成與鐵質吸收，發揮強效抗氧化作用，支持白血球免疫防線。" },
+            "E": { name: "維生素E", benefit: "清除自由基以保護細胞膜，促進末梢微細血管循環，預防皮膚乾燥與老化。" },
+            "Ca": { name: "鈣/鎂", benefit: "穩定肌肉傳導與放鬆緊繃神經，預防經常性抽筋與淺眠，維持骨骼牙齒強健。" },
+            "DX": { name: "Double X 綜合營養", benefit: "全方位補足維生素、礦物質與豐富植物營養素，雙向調節生理機能，提升抗氧化底蘊。" },
+            "魚油": { name: "深海魚油", benefit: "富含高濃度 Omega-3 脂肪酸，調理身體發炎訊號，維護心腦血管彈性與血脂平衡。" },
+            "卵磷脂": { name: "蜂蜜卵磷脂", benefit: "乳化並協助代謝多餘油脂，保護肝臟細胞功能，並提供大腦神經傳導所需營養。" },
+            "纖維": { name: "膳食纖維", benefit: "促進腸道蠕動並吸附體內廢物與宿便，延緩餐後血糖上升，建立腸道優質菌群環境。" },
+            "茶": { name: "綠茶精華", benefit: "富含高抗氧化兒茶素（EGCG），促進基礎代謝與脂肪燃燒效率，維護微血管健康。" },
+            "酵素": { name: "消化酵素", benefit: "高效催化分解蛋白質、澱粉與脂肪分子，大幅減輕腸胃負擔，改善餐後脹氣與打嗝。" },
+            "益生菌": { name: "複合益生菌", benefit: "增殖腸道好菌相，鞏固消化道黏膜屏障，有效改善排便順暢度並調整過敏體質。" },
+            "大蒜": { name: "大蒜片", benefit: "天然植物抗菌防護罩，提升身體對環境病菌的抵抗力，並支持健康的血液循環流速。" },
+            "W": { name: "充足純淨水", benefit: "體內所有生化代謝的根本溶劑，充足飲水可避免血液濃稠、促進代謝廢物排出。" },
+            "Z": { name: "規律睡眠", benefit: "細胞自我修復與內分泌平衡的黃金時間，確保身體各器官獲得充分休養與儲能。" },
+            "管": { name: "循環管家", benefit: "優化末梢微循環血流量，預防與改善手腳冰冷、頭暈耳鳴及下肢循環不良。" },
+            "鐵": { name: "葉酸鐵", benefit: "製造紅血球與血紅素的核心原料，提升全身血氧攜帶量，改善疲倦頭暈並使氣色紅潤。" },
+            "晶明": { name: "晶明葉黃素", benefit: "過濾 3C 藍光與紫外線傷害，保護視網膜黃斑部感光細胞，舒緩用眼過度乾澀。" },
+            "月": { name: "月見草油", benefit: "提供優質次亞麻油酸（GLA），調節女性生理週期荷爾蒙波動，舒緩經前與更年期不適。" },
+            "美": { name: "水美錠", benefit: "深層鎖水保濕並提供皮膚修護營養，改善肌膚乾燥粗糙與敏感，重建健康角質屏障。" },
+            "蒜": { name: "大蒜精華", benefit: "具備強效天然抑菌與抗真菌活性，針對頑固黴菌或指甲健康提供深層調理。" },
+            "紫": { name: "紫錐花精華", benefit: "季節交替與不適初期的免疫支援，短時間內啟動防禦機制，提升身體保護力。" },
+            "O": { name: "好油精華", benefit: "提供身體必需不飽和脂肪酸，潤滑消化道並維持細胞膜健全流動性。" },
+            "酸": { name: "葡萄糖胺", benefit: "潤滑關節軟骨並補充關節滑液，減緩活動時關節摩擦產生的痠痛與僵硬感。" },
+            "Q10": { name: "輔酵素 Q10", benefit: "心臟搏動與全身細胞粒線體發電的核心輔酶，提供極佳的心血管保護與抗老活力。" }
+        };
+
+        /* ==================== 2. 應用程式狀態與儲存鍵 ==================== */
+        const DB_STORAGE_KEY = "health_consultant_client_profiles_v6";
+        const SYMPTOMS_STORAGE_KEY = "health_consultant_custom_symptoms_v6";
+
+        let appState = {
+            symptomsDb: [],
+            selectedWater: [],
+            selectedSymptoms: [],
+            showNutrientCodes: false,
+            manageSymptomsMode: false,
+            clients: [],
+            activeClientName: null,
+            editingRecordId: null,
+            currentAdviceBuffer: "",
+            expandedClients: {}
+        };
+
+        let symModalState = {
+            editingSymId: null,
+            pickedNuts: [],
+            allAvailableNuts: []
+        };
+
+        let modalResolveFn = null;
+        let toastTimeout = null;
+
+        /* ==================== 3. 初始化與本機資料讀取 ==================== */
+        document.addEventListener("DOMContentLoaded", () => {
+            setDefaultToday();
+            loadSymptomsFromStorage();
+            loadDatabaseFromStorage();
+            renderWaterPills();
+            renderSymptomGrid();
+            recalcDailyMacros();
+            updateHeaderAndStatus();
+        });
+
+        function setDefaultToday() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, "0");
+            const dd = String(d.getDate()).padStart(2, "0");
+            document.getElementById("inp-date").value = `${yyyy}-${mm}-${dd}`;
+        }
+
+        function loadSymptomsFromStorage() {
+            try {
+                const raw = localStorage.getItem(SYMPTOMS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        appState.symptomsDb = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {}
+            appState.symptomsDb = JSON.parse(JSON.stringify(DEFAULT_SYMPTOMS_DB));
+        }
+
+        function saveSymptomsToStorage() {
+            try {
+                localStorage.setItem(SYMPTOMS_STORAGE_KEY, JSON.stringify(appState.symptomsDb));
+            } catch (e) {
+                showToast("病症設定儲存失敗");
+            }
+        }
+
+        function loadDatabaseFromStorage() {
+            try {
+                const raw = localStorage.getItem(DB_STORAGE_KEY);
+                if (raw) {
+                    appState.clients = JSON.parse(raw);
+                }
+            } catch (err) {
+                appState.clients = [];
+            }
+        }
+
+        function saveDatabaseToStorage() {
+            try {
+                localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(appState.clients));
+            } catch (err) {
+                showAlertModal("儲存失敗", "瀏覽器儲存空間已滿或受限，請清理部分舊檔案後再試。");
+            }
+        }
+
+        /* ==================== 4. 飲水、欄位驗證與五餐加總 ==================== */
+        function renderWaterPills() {
+            const container = document.getElementById("water-source-pills");
+            container.innerHTML = "";
+            WATER_OPTIONS.forEach(src => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "pill-btn";
+                btn.textContent = src;
+                btn.dataset.val = src;
+                btn.addEventListener("click", () => {
+                    const idx = appState.selectedWater.indexOf(src);
+                    if (idx > -1) {
+                        appState.selectedWater.splice(idx, 1);
+                    } else {
+                        appState.selectedWater.push(src);
+                    }
+                    syncWaterPillsUI();
+                });
+                container.appendChild(btn);
+            });
+        }
+
+        function syncWaterPillsUI() {
+            document.querySelectorAll("#water-source-pills .pill-btn").forEach(btn => {
+                btn.classList.toggle("selected", appState.selectedWater.includes(btn.dataset.val));
+            });
+        }
+
+        function setWaterMl(val) {
+            const el = document.getElementById("inp-water-ml");
+            el.value = val;
+            clearFieldError("inp-water-ml");
+            syncWaterChipsUI(val);
+        }
+
+        function onWaterInputChange() {
+            clearFieldError("inp-water-ml");
+            const val = parseFloat(document.getElementById("inp-water-ml").value);
+            syncWaterChipsUI(val);
+        }
+
+        function syncWaterChipsUI(val) {
+            document.querySelectorAll("#water-quick-chips .btn-chip").forEach(btn => {
+                const chipMl = Number(btn.dataset.ml);
+                btn.classList.toggle("active-chip", chipMl === val);
+            });
+        }
+
+        function clearFieldError(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove("input-error");
+        }
+
+        function clearAllFieldErrors() {
+            document.querySelectorAll(".input-error").forEach(el => el.classList.remove("input-error"));
+        }
+
+        async function validateRequiredFields() {
+            clearAllFieldErrors();
+            const missing = [];
+            let firstInvalidEl = null;
+
+            const nameEl = document.getElementById("inp-name");
+            const sexEl = document.getElementById("inp-sex");
+            const weightEl = document.getElementById("inp-weight");
+            const waterEl = document.getElementById("inp-water-ml");
+            const starchEl = document.getElementById("inp-starch-total");
+            const fatEl = document.getElementById("inp-fat-total");
+
+            if (!nameEl.value.trim()) {
+                missing.push("姓名");
+                nameEl.classList.add("input-error");
+                if (!firstInvalidEl) firstInvalidEl = nameEl;
+            }
+
+            if (!sexEl.value) {
+                missing.push("性別");
+                sexEl.classList.add("input-error");
+                if (!firstInvalidEl) firstInvalidEl = sexEl;
+            }
+
+            const weightVal = parseFloat(weightEl.value);
+            if (!weightEl.value.trim() || isNaN(weightVal) || weightVal <= 0) {
+                missing.push("體重");
+                weightEl.classList.add("input-error");
+                if (!firstInvalidEl) firstInvalidEl = weightEl;
+            }
+
+            const waterVal = parseFloat(waterEl.value);
+            if (waterEl.value.trim() === "" || isNaN(waterVal) || waterVal < 0) {
+                missing.push("每天大約喝多少水");
+                waterEl.classList.add("input-error");
+                if (!firstInvalidEl) firstInvalidEl = waterEl;
+            }
+
+            const starchVal = parseFloat(starchEl.value);
+            if (starchEl.value.trim() === "" || isNaN(starchVal) || starchVal < 0) {
+                missing.push("全日澱粉份數");
+                starchEl.classList.add("input-error");
+                if (!firstInvalidEl) firstInvalidEl = starchEl;
+            }
+
+            const fatVal = parseFloat(fatEl.value);
+            if (fatEl.value.trim() === "" || isNaN(fatVal) || fatVal < 0) {
+                missing.push("全日油脂份數");
+                fatEl.classList.add("input-error");
+                if (!firstInvalidEl) firstInvalidEl = fatEl;
+            }
+
+            if (missing.length > 0) {
+                await showAlertModal(
+                    "必填欄位尚未完成",
+                    `請填寫以下必填項目以計算精準營養標準：\n【${missing.join("、")}】`
+                );
+                if (firstInvalidEl) {
+                    firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                    firstInvalidEl.focus();
+                }
+                return false;
+            }
+
+            return true;
+        }
+
+        function recalcDailyMacros() {
+            const p1 = parseFloat(document.getElementById("meal-brk-pro").value) || 0;
+            const p2 = parseFloat(document.getElementById("meal-lun-pro").value) || 0;
+            const p3 = parseFloat(document.getElementById("meal-tea-pro").value) || 0;
+            const p4 = parseFloat(document.getElementById("meal-din-pro").value) || 0;
+            const p5 = parseFloat(document.getElementById("meal-sup-pro").value) || 0;
+
+            const f1 = parseFloat(document.getElementById("meal-brk-fib").value) || 0;
+            const f2 = parseFloat(document.getElementById("meal-lun-fib").value) || 0;
+            const f3 = parseFloat(document.getElementById("meal-tea-fib").value) || 0;
+            const f4 = parseFloat(document.getElementById("meal-din-fib").value) || 0;
+            const f5 = parseFloat(document.getElementById("meal-sup-fib").value) || 0;
+
+            const totalPro = Math.round((p1 + p2 + p3 + p4 + p5) * 10) / 10;
+            const totalFib = Math.round((f1 + f2 + f3 + f4 + f5) * 10) / 10;
+
+            document.getElementById("sum-protein-display").textContent = `${totalPro} 份`;
+            document.getElementById("sum-fiber-display").textContent = `${totalFib} 份`;
+
+            return { totalPro, totalFib };
+        }
+
+        /* ==================== 5. 病症網格渲染（兩行平均排版 ＋ 自由新增/編輯/刪減） ==================== */
+        function formatBalancedNutrientLines(nuts) {
+            if (!Array.isArray(nuts) || nuts.length === 0) {
+                return `<span class="code-line">無關聯</span>`;
+            }
+
+            const getVisualLen = (str) => {
+                let len = 0;
+                for (let i = 0; i < str.length; i++) {
+                    len += str.charCodeAt(i) > 255 ? 2 : 1.15;
+                }
+                return len;
+            };
+
+            const weights = nuts.map(n => getVisualLen(n) + 1.5);
+            const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+            if (nuts.length <= 4 && totalWeight <= 15) {
+                return `<span class="code-line">${escapeHtml(nuts.join("·"))}</span>`;
+            }
+
+            let bestSplit = Math.ceil(nuts.length / 2);
+            let minDiff = Infinity;
+            let runningWeight = 0;
+
+            for (let i = 1; i < nuts.length; i++) {
+                runningWeight += weights[i - 1];
+                const rightWeight = totalWeight - runningWeight;
+                const diff = Math.abs(runningWeight - rightWeight);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    bestSplit = i;
+                }
+            }
+
+            const line1 = nuts.slice(0, bestSplit).join("·");
+            const line2 = nuts.slice(bestSplit).join("·");
+            return `<span class="code-line">${escapeHtml(line1)}</span><span class="code-line">${escapeHtml(line2)}</span>`;
+        }
+
+        function renderSymptomGrid() {
+            const container = document.getElementById("symptoms-container");
+            container.innerHTML = "";
+            document.getElementById("total-sym-items-label").textContent = `共 ${appState.symptomsDb.length} 項`;
+
+            appState.symptomsDb.forEach(sym => {
+                const card = document.createElement("div");
+                card.setAttribute("role", "button");
+                card.tabIndex = 0;
+
+                let cls = "symptom-card";
+                if (appState.showNutrientCodes) cls += " has-codes";
+                if (appState.manageSymptomsMode) cls += " manage-mode";
+                if (appState.selectedSymptoms.includes(sym.id)) cls += " selected";
+                card.className = cls;
+                card.dataset.id = sym.id;
+
+                if (appState.manageSymptomsMode) {
+                    const actions = document.createElement("div");
+                    actions.className = "sym-manage-actions";
+
+                    const editBtn = document.createElement("button");
+                    editBtn.type = "button";
+                    editBtn.className = "sym-mini-btn sym-mini-edit";
+                    editBtn.textContent = "✎";
+                    editBtn.title = "編輯病症與營養素";
+                    editBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        openSymptomEditorModal(sym.id);
+                    });
+
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "sym-mini-btn sym-mini-del";
+                    delBtn.textContent = "×";
+                    delBtn.title = "刪除此病症";
+                    delBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        confirmDeleteSymptomItem(sym.id, sym.name);
+                    });
+
+                    actions.appendChild(editBtn);
+                    actions.appendChild(delBtn);
+                    card.appendChild(actions);
+                }
+
+                const nameSpan = document.createElement("span");
+                nameSpan.className = "sym-name";
+                nameSpan.textContent = sym.name;
+                card.appendChild(nameSpan);
+
+                const codeBox = document.createElement("div");
+                codeBox.className = appState.showNutrientCodes ? "sym-sub-codes" : "sym-sub-codes hidden";
+                codeBox.innerHTML = formatBalancedNutrientLines(sym.nuts);
+                card.appendChild(codeBox);
+
+                card.addEventListener("click", (e) => {
+                    if (e.target.closest(".sym-manage-actions")) return;
+                    const idx = appState.selectedSymptoms.indexOf(sym.id);
+                    if (idx > -1) {
+                        appState.selectedSymptoms.splice(idx, 1);
+                    } else {
+                        appState.selectedSymptoms.push(sym.id);
+                    }
+                    syncSymptomsUI();
+                    updateHeaderAndStatus();
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function syncSymptomsUI() {
+            document.querySelectorAll("#symptoms-container .symptom-card").forEach(card => {
+                const id = Number(card.dataset.id);
+                card.classList.toggle("selected", appState.selectedSymptoms.includes(id));
+            });
+        }
+
+        function toggleCodeVisibility() {
+            const checked = document.getElementById("toggle-nut-codes").checked;
+            appState.showNutrientCodes = checked;
+            renderSymptomGrid();
+        }
+
+        function toggleSymptomManageMode() {
+            appState.manageSymptomsMode = !appState.manageSymptomsMode;
+            const btn = document.getElementById("btn-toggle-manage-sym");
+            btn.classList.toggle("active", appState.manageSymptomsMode);
+            btn.textContent = appState.manageSymptomsMode ? "✅ 完成編輯" : "⚙️ 編輯/刪減";
+            renderSymptomGrid();
+            if (appState.manageSymptomsMode) {
+                showToast("已開啟編輯模式，可修改或刪除病症");
+            }
+        }
+
+        function openSymptomEditorModal(symId) {
+            symModalState.editingSymId = symId;
+
+            const nutSet = new Set(Object.keys(NUTRIENT_DETAILS));
+            appState.symptomsDb.forEach(s => {
+                if (Array.isArray(s.nuts)) s.nuts.forEach(n => nutSet.add(n));
+            });
+            symModalState.allAvailableNuts = Array.from(nutSet);
+
+            if (symId !== null) {
+                const target = appState.symptomsDb.find(s => s.id === symId);
+                document.getElementById("sym-modal-title").textContent = "編輯健康狀況與關聯營養素";
+                document.getElementById("sym-edit-name").value = target ? target.name : "";
+                symModalState.pickedNuts = target && Array.isArray(target.nuts) ? [...target.nuts] : [];
+            } else {
+                document.getElementById("sym-modal-title").textContent = "新增健康狀況項目";
+                document.getElementById("sym-edit-name").value = "";
+                symModalState.pickedNuts = ["P"];
+            }
+
+            document.getElementById("sym-custom-nut-input").value = "";
+            renderModalNutrientPicker();
+            document.getElementById("symptom-editor-modal").classList.remove("hidden");
+        }
+
+        function closeSymptomEditorModal() {
+            document.getElementById("symptom-editor-modal").classList.add("hidden");
+        }
+
+        function renderModalNutrientPicker() {
+            const container = document.getElementById("sym-nut-picker");
+            container.innerHTML = "";
+            symModalState.allAvailableNuts.forEach(code => {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                const isPicked = symModalState.pickedNuts.includes(code);
+                chip.className = isPicked ? "nut-pick-chip picked" : "nut-pick-chip";
+                const fullName = NUTRIENT_DETAILS[code] ? `${code}(${NUTRIENT_DETAILS[code].name})` : code;
+                chip.textContent = fullName;
+                chip.title = fullName;
+                chip.addEventListener("click", () => {
+                    const idx = symModalState.pickedNuts.indexOf(code);
+                    if (idx > -1) {
+                        symModalState.pickedNuts.splice(idx, 1);
+                    } else {
+                        symModalState.pickedNuts.push(code);
+                    }
+                    renderModalNutrientPicker();
+                });
+                container.appendChild(chip);
+            });
+        }
+
+        function addCustomNutrientTag() {
+            const inp = document.getElementById("sym-custom-nut-input");
+            const val = inp.value.trim();
+            if (!val) return;
+            if (!symModalState.allAvailableNuts.includes(val)) {
+                symModalState.allAvailableNuts.push(val);
+            }
+            if (!symModalState.pickedNuts.includes(val)) {
+                symModalState.pickedNuts.push(val);
+            }
+            inp.value = "";
+            renderModalNutrientPicker();
+        }
+
+        function saveSymptomFromModal() {
+            const nameVal = document.getElementById("sym-edit-name").value.trim();
+            if (!nameVal) {
+                showToast("請輸入病症名稱");
+                document.getElementById("sym-edit-name").focus();
+                return;
+            }
+
+            if (symModalState.editingSymId !== null) {
+                const target = appState.symptomsDb.find(s => s.id === symModalState.editingSymId);
+                if (target) {
+                    target.name = nameVal;
+                    target.nuts = [...symModalState.pickedNuts];
+                }
+                showToast(`已更新「${nameVal}」`);
+            } else {
+                const maxId = appState.symptomsDb.reduce((m, s) => Math.max(m, s.id), 0);
+                const newItem = {
+                    id: maxId + 1,
+                    name: nameVal,
+                    nuts: [...symModalState.pickedNuts]
+                };
+                appState.symptomsDb.push(newItem);
+                showToast(`已新增病症「${nameVal}」`);
+            }
+
+            saveSymptomsToStorage();
+            renderSymptomGrid();
+            closeSymptomEditorModal();
+        }
+
+        async function confirmDeleteSymptomItem(id, name) {
+            const ok = await showConfirmModal(
+                "刪除病症項目",
+                `確定要從列表中刪除「${name}」嗎？`
+            );
+            if (!ok) return;
+
+            appState.symptomsDb = appState.symptomsDb.filter(s => s.id !== id);
+            appState.selectedSymptoms = appState.selectedSymptoms.filter(sid => sid !== id);
+            saveSymptomsToStorage();
+            renderSymptomGrid();
+            updateHeaderAndStatus();
+            showToast(`已刪除「${name}」`);
+        }
+
+        async function confirmResetDefaultSymptoms() {
+            const ok = await showConfirmModal(
+                "恢復預設 60 項病症",
+                "確定要將病症列表恢復為系統預設的 60 項健康狀況與對應營養素嗎？"
+            );
+            if (!ok) return;
+
+            appState.symptomsDb = JSON.parse(JSON.stringify(DEFAULT_SYMPTOMS_DB));
+            saveSymptomsToStorage();
+            renderSymptomGrid();
+            showToast("已恢復預設 60 項病症");
+        }
+
+        /* ==================== 6. 狀態列與分頁切換 ==================== */
+        function updateHeaderAndStatus() {
+            document.getElementById("total-clients-badge").textContent = appState.clients.length;
+            document.getElementById("status-symptom-count").textContent = `已勾選 ${appState.selectedSymptoms.length} 項`;
+
+            const bar = document.getElementById("status-bar");
+            const modeText = document.getElementById("status-mode-text");
+            bar.classList.remove("mode-tracking", "mode-editing");
+
+            if (appState.editingRecordId && appState.activeClientName) {
+                bar.classList.add("mode-editing");
+                modeText.textContent = `編輯紀錄：${appState.activeClientName}`;
+            } else if (appState.activeClientName) {
+                bar.classList.add("mode-tracking");
+                modeText.textContent = `新增追蹤：${appState.activeClientName}`;
+            } else {
+                modeText.textContent = "建立全新客戶檔案";
+            }
+        }
+
+        async function switchTab(tabName) {
+            if (tabName === "report") {
+                const valid = await validateRequiredFields();
+                if (!valid) {
+                    document.getElementById("panel-survey").classList.remove("hidden");
+                    document.getElementById("panel-report").classList.add("hidden");
+                    document.getElementById("panel-cases").classList.add("hidden");
+                    document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+                    document.getElementById("tab-survey").classList.add("active");
+                    return;
+                }
+            }
+
+            document.getElementById("panel-survey").classList.add("hidden");
+            document.getElementById("panel-report").classList.add("hidden");
+            document.getElementById("panel-cases").classList.add("hidden");
+
+            document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+
+            if (tabName === "survey") {
+                document.getElementById("panel-survey").classList.remove("hidden");
+                document.getElementById("tab-survey").classList.add("active");
+            } else if (tabName === "report") {
+                const currentData = collectCurrentFormSnapshot();
+                renderFullReport(currentData);
+                document.getElementById("panel-report").classList.remove("hidden");
+                document.getElementById("tab-report").classList.add("active");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            } else if (tabName === "cases") {
+                renderClientProfiles();
+                document.getElementById("panel-cases").classList.remove("hidden");
+                document.getElementById("tab-cases").classList.add("active");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+        }
+
+        /* ==================== 7. 表單收集與客戶建檔/追蹤儲存 ==================== */
+        function collectCurrentFormSnapshot() {
+            const { totalPro, totalFib } = recalcDailyMacros();
+            return {
+                name: document.getElementById("inp-name").value.trim(),
+                sex: document.getElementById("inp-sex").value,
+                age: document.getElementById("inp-age").value,
+                date: document.getElementById("inp-date").value,
+                height: document.getElementById("inp-height").value,
+                weight: document.getElementById("inp-weight").value,
+                job: document.getElementById("inp-job").value.trim(),
+                bedtime: document.getElementById("inp-bedtime").value,
+                supplement: document.getElementById("inp-supplement").value.trim(),
+                advice: appState.currentAdviceBuffer || "",
+                waterSources: [...appState.selectedWater],
+                waterMl: parseFloat(document.getElementById("inp-water-ml").value) || 0,
+                meals: {
+                    breakfast: {
+                        text: document.getElementById("meal-brk-text").value.trim(),
+                        pro: parseFloat(document.getElementById("meal-brk-pro").value) || 0,
+                        fib: parseFloat(document.getElementById("meal-brk-fib").value) || 0
+                    },
+                    lunch: {
+                        text: document.getElementById("meal-lun-text").value.trim(),
+                        pro: parseFloat(document.getElementById("meal-lun-pro").value) || 0,
+                        fib: parseFloat(document.getElementById("meal-lun-fib").value) || 0
+                    },
+                    tea: {
+                        text: document.getElementById("meal-tea-text").value.trim(),
+                        pro: parseFloat(document.getElementById("meal-tea-pro").value) || 0,
+                        fib: parseFloat(document.getElementById("meal-tea-fib").value) || 0
+                    },
+                    dinner: {
+                        text: document.getElementById("meal-din-text").value.trim(),
+                        pro: parseFloat(document.getElementById("meal-din-pro").value) || 0,
+                        fib: parseFloat(document.getElementById("meal-din-fib").value) || 0
+                    },
+                    supper: {
+                        text: document.getElementById("meal-sup-text").value.trim(),
+                        pro: parseFloat(document.getElementById("meal-sup-pro").value) || 0,
+                        fib: parseFloat(document.getElementById("meal-sup-fib").value) || 0
+                    }
+                },
+                macros: {
+                    protein: totalPro,
+                    fiber: totalFib,
+                    starch: parseFloat(document.getElementById("inp-starch-total").value) || 0,
+                    fat: parseFloat(document.getElementById("inp-fat-total").value) || 0
+                },
+                symptoms: [...appState.selectedSymptoms]
+            };
+        }
+
+        async function persistCurrentConsultation() {
+            const valid = await validateRequiredFields();
+            if (!valid) return false;
+
+            const snap = collectCurrentFormSnapshot();
+            const normalizedName = snap.name.toLowerCase();
+            let clientProfile = appState.clients.find(c => c.clientName.trim().toLowerCase() === normalizedName);
+
+            let preservedAdvice = appState.currentAdviceBuffer || "";
+            if (clientProfile && appState.editingRecordId) {
+                const oldRec = clientProfile.records.find(r => r.recordId === appState.editingRecordId);
+                if (oldRec && oldRec.advice) {
+                    preservedAdvice = oldRec.advice;
+                }
+            }
+
+            const recordPayload = {
+                recordId: appState.editingRecordId || ("rec_" + Date.now()),
+                savedAt: new Date().toISOString(),
+                ...snap,
+                advice: preservedAdvice
+            };
+
+            if (!clientProfile) {
+                clientProfile = {
+                    clientName: snap.name,
+                    sex: snap.sex,
+                    age: snap.age,
+                    height: snap.height,
+                    records: [recordPayload]
+                };
+                appState.clients.unshift(clientProfile);
+            } else {
+                clientProfile.clientName = snap.name;
+                if (snap.sex) clientProfile.sex = snap.sex;
+                if (snap.age) clientProfile.age = snap.age;
+                if (snap.height) clientProfile.height = snap.height;
+
+                const existingRecIdx = clientProfile.records.findIndex(r => r.recordId === recordPayload.recordId);
+                if (existingRecIdx > -1) {
+                    clientProfile.records[existingRecIdx] = recordPayload;
+                } else {
+                    clientProfile.records.unshift(recordPayload);
+                }
+                clientProfile.records.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+            }
+
+            appState.activeClientName = clientProfile.clientName;
+            appState.editingRecordId = recordPayload.recordId;
+            appState.currentAdviceBuffer = preservedAdvice;
+            appState.expandedClients[clientProfile.clientName] = true;
+
+            saveDatabaseToStorage();
+            updateHeaderAndStatus();
+            return true;
+        }
+
+        async function saveRecordOnly() {
+            const ok = await persistCurrentConsultation();
+            if (ok) {
+                showToast(`已將紀錄歸檔至「${appState.activeClientName}」`);
+            }
+        }
+
+        async function saveAndGoReport() {
+            const ok = await persistCurrentConsultation();
+            if (!ok) return;
+            showToast(`已儲存「${appState.activeClientName}」紀錄`);
+            switchTab("report");
+        }
+
+        /* ==================== 8. 五層連續平滑填滿三角形金字塔（精準防裁切 viewBox） ==================== */
+        function computePyramidMetrics(data) {
+            const fatStd = 3;
+            const fatActual = data.macros.fat || 0;
+
+            const starchStd = 4;
+            const starchActual = data.macros.starch || 0;
+
+            const weightNum = parseFloat(data.weight) || 50;
+            const proStd = Math.round(((weightNum * 1.2) / 7) * 10) / 10;
+            const proActual = data.macros.protein || 0;
+
+            let fiberStd = 7;
+            if (data.sex === "小孩") fiberStd = 5;
+            else if (data.sex === "男") fiberStd = 9;
+            const fiberActual = data.macros.fiber || 0;
+
+            const waterStd = 2000;
+            const waterActual = data.waterMl || 0;
+
+            function buildTierObj(leftTitle, rightSub, actual, std, unit, fillColor) {
+                const ratio = std > 0 ? (actual / std) : 0;
+                const diff = Math.round((actual - std) * 10) / 10;
+                return { leftTitle, rightSub, actual, std, ratio, diff, unit, fillColor };
+            }
+
+            return [
+                buildTierObj("油脂類", "種子堅果", fatActual, fatStd, "份", "#eab308"),
+                buildTierObj("全穀雜糧", "澱粉類", starchActual, starchStd, "份", "#f59e0b"),
+                buildTierObj("豆魚蛋肉", "蛋白質", proActual, proStd, "份", "#ef4444"),
+                buildTierObj("蔬菜水果", "纖維質", fiberActual, fiberStd, "份", "#10b981"),
+                buildTierObj("水份", "最底層基石", waterActual, waterStd, "ml", "#0284c7")
+            ];
+        }
+
+        function renderTriangularPyramidSVG(data) {
+            const tiers = computePyramidMetrics(data);
+            const container = document.getElementById("pyramid-svg-box");
+
+            // 設定充足左右空間（左側 155px 放名稱與數據，中間 400px 三角形底寬，右側 185px 放比例或超標溢出條）
+            const apexX = 355;
+            const apexY = 18;
+            const baseY = 348;
+            const totalH = baseY - apexY; // 330
+            const halfBaseW = 200;        // 底邊 155 ~ 555 (總寬 400)
+            const tierH = totalH / 5;     // 每層高 66
+
+            function getBoundsAtY(y) {
+                const ratio = (y - apexY) / totalH;
+                const halfW = halfBaseW * ratio;
+                return { left: apexX - halfW, right: apexX + halfW, width: halfW * 2 };
+            }
+
+            let defsSvg = "";
+            let layersSvg = "";
+
+            tiers.forEach((tier, idx) => {
+                const yTop = apexY + idx * tierH;
+                const yBot = yTop + tierH;
+                const yMid = (yTop + yBot) / 2;
+
+                const topB = getBoundsAtY(yTop);
+                const botB = getBoundsAtY(yBot);
+                const midB = getBoundsAtY(yMid);
+
+                const polyPoints = idx === 0
+                    ? `${apexX},${yTop} ${botB.left},${yBot} ${botB.right},${yBot}`
+                    : `${topB.left},${yTop} ${topB.right},${yTop} ${botB.right},${yBot} ${botB.left},${yBot}`;
+
+                const clipId = `tier-clip-${idx}`;
+                defsSvg += `
+                    <clipPath id="${clipId}">
+                        <polygon points="${polyPoints}" />
+                    </clipPath>
+                `;
+
+                // 白色未達標準底層
+                layersSvg += `<polygon points="${polyPoints}" fill="#ffffff" />`;
+
+                // 達標填滿色塊（依實際比例從左至右填滿梯形/三角形）
+                const clampedRatio = Math.max(0, Math.min(1, tier.ratio));
+                if (clampedRatio > 0) {
+                    const fillWidth = botB.width * clampedRatio;
+                    layersSvg += `
+                        <g clip-path="url(#${clipId})">
+                            <rect x="${botB.left}" y="${yTop}" width="${fillWidth}" height="${tierH}" fill="${tier.fillColor}" fill-opacity="0.9" />
+                        </g>
+                    `;
+                }
+
+                // 超過標準時，色塊向右突破右斜邊界呈現橘紅色溢出區
+                if (tier.ratio > 1) {
+                    const overRatio = tier.ratio - 1;
+                    const overflowW = Math.min(96, Math.max(20, botB.width * overRatio * 0.55));
+                    const overPoly = `${topB.right},${yTop} ${topB.right + overflowW},${yTop} ${botB.right + overflowW},${yBot} ${botB.right},${yBot}`;
+
+                    layersSvg += `
+                        <polygon points="${overPoly}" fill="#ea580c" fill-opacity="0.92" stroke="#c2410c" stroke-width="1.5" stroke-linejoin="round" />
+                        <text x="${midB.right + overflowW + 8}" y="${yMid + 4}" text-anchor="start" font-size="13" font-weight="800" fill="#c2410c">
+                            +${tier.diff}${tier.unit} 超標
+                        </text>
+                    `;
+                } else {
+                    const pct = Math.round(tier.ratio * 100);
+                    layersSvg += `
+                        <text x="${midB.right + 12}" y="${yMid - 4}" text-anchor="start" font-size="13" font-weight="800" fill="#475569">${tier.rightSub}</text>
+                        <text x="${midB.right + 12}" y="${yMid + 14}" text-anchor="start" font-size="12.5" font-weight="800" fill="${pct === 100 ? '#15803d' : '#64748b'}">${pct}%</text>
+                    `;
+                }
+
+                if (idx < 4) {
+                    layersSvg += `<line x1="${botB.left}" y1="${yBot}" x2="${botB.right}" y2="${yBot}" stroke="#334155" stroke-width="1.8" />`;
+                }
+
+                const leftLabelX = midB.left - 12;
+                const valColor = tier.diff > 0 ? "#c2410c" : (tier.diff === 0 ? "#15803d" : "#0f172a");
+                layersSvg += `
+                    <text x="${leftLabelX}" y="${yMid - 4}" text-anchor="end" font-size="14" font-weight="800" fill="#0f172a">${tier.leftTitle}</text>
+                    <text x="${leftLabelX}" y="${yMid + 14}" text-anchor="end" font-size="12.5" font-weight="700" fill="${valColor}">${tier.actual} / ${tier.std} ${tier.unit}</text>
+                `;
+            });
+
+            container.innerHTML = `
+                <svg viewBox="0 0 740 368" xmlns="http://www.w3.org/2000/svg">
+                    <defs>${defsSvg}</defs>
+                    ${layersSvg}
+                    <polygon points="${apexX},${apexY} ${apexX - halfBaseW},${baseY} ${apexX + halfBaseW},${baseY}" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" />
+                </svg>
+            `;
+        }
+
+        function computeNutrientRecommendations(symptomIds) {
+            const countMap = {};
+            symptomIds.forEach(id => {
+                const sym = appState.symptomsDb.find(s => s.id === id);
+                if (sym && Array.isArray(sym.nuts)) {
+                    sym.nuts.forEach(code => {
+                        countMap[code] = (countMap[code] || 0) + 1;
+                    });
+                }
+            });
+
+            return Object.entries(countMap)
+                .sort((a, b) => b[1] - a[1])
+                .map(([code, count]) => {
+                    const info = NUTRIENT_DETAILS[code] || { name: code, benefit: "協助調節生理機能，維持日常健康。" };
+                    return {
+                        code,
+                        count,
+                        name: info.name,
+                        benefit: info.benefit
+                    };
+                });
+        }
+
+        function renderFullReport(data) {
+            const clientName = data.name || "尊貴客戶";
+            const sexText = data.sex || "未填";
+            const ageText = data.age ? `${data.age} 歲` : "未填";
+            const bodyText = (data.height || data.weight)
+                ? `${data.height || "--"} cm / ${data.weight || "--"} kg`
+                : "未填";
+            const waterSrcText = data.waterSources.length > 0 ? data.waterSources.join("、") : "未勾選";
+
+            document.getElementById("report-summary-box").innerHTML = `
+                <div class="report-summary-grid">
+                    <div><strong>諮詢對象：</strong>${escapeHtml(clientName)}（${escapeHtml(sexText)} · ${escapeHtml(ageText)}）</div>
+                    <div><strong>諮詢日期：</strong>${escapeHtml(data.date || "--")}</div>
+                    <div><strong>身高體重：</strong>${escapeHtml(bodyText)}</div>
+                    <div><strong>工作就寢：</strong>${escapeHtml(data.job || "未填")} ｜ ${escapeHtml(data.bedtime || "未填")}</div>
+                    <div><strong>飲水來源：</strong>${escapeHtml(waterSrcText)}</div>
+                    <div><strong>每日喝水：</strong><strong>${data.waterMl} ml</strong>（勾選 ${data.symptoms.length} 項狀況）</div>
+                </div>
+            `;
+
+            renderTriangularPyramidSVG(data);
+
+            const nutList = computeNutrientRecommendations(data.symptoms);
+            const nutContainer = document.getElementById("report-nutrients-container");
+            nutContainer.innerHTML = "";
+
+            if (nutList.length === 0) {
+                nutContainer.innerHTML = `
+                    <div class="empty-placeholder">
+                        本次尚未勾選任何健康狀況項目。
+                    </div>
+                `;
+                return;
+            }
+
+            nutList.forEach(item => {
+                let tierCls = "tier-low";
+                let badgeHtml = `<span class="rec-badge rec-low">● 建議補充</span>`;
+
+                if (item.count >= 4) {
+                    tierCls = "tier-high";
+                    badgeHtml = `<span class="rec-badge rec-high">🔥 極度推薦</span>`;
+                } else if (item.count >= 2) {
+                    tierCls = "tier-mid";
+                    badgeHtml = `<span class="rec-badge rec-mid">⭐ 優先補充</span>`;
+                }
+
+                const card = document.createElement("div");
+                card.className = `nutrient-item-card ${tierCls}`;
+                card.innerHTML = `
+                    <div class="nut-item-header">
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <span class="nut-item-name">${escapeHtml(item.name)}</span>
+                            ${badgeHtml}
+                        </div>
+                        <span class="nut-count-pill">${item.count} 項關聯</span>
+                    </div>
+                    <div class="nut-item-benefit">${escapeHtml(item.benefit)}</div>
+                `;
+                nutContainer.appendChild(card);
+            });
+        }
+
+        function copyLineReport() {
+            const data = collectCurrentFormSnapshot();
+            const clientName = data.name || "尊貴客戶";
+            const tiers = computePyramidMetrics(data);
+            const nutList = computeNutrientRecommendations(data.symptoms);
+            const bottomUpTiers = [...tiers].reverse();
+
+            let msg = `【全方位健康營養與飲食評估報告】\n`;
+            msg += `👤 諮詢對象：${clientName}（${data.date || "今日"}）\n`;
+            msg += `📋 身體數據：${data.sex} / ${data.age ? data.age + "歲 / " : ""}${data.height ? data.height + "cm / " : ""}${data.weight}kg\n`;
+            msg += `💧 飲水習慣：${data.waterSources.join("、") || "未填"}（每日 ${data.waterMl} ml）\n`;
+            msg += `\n🍽️【五餐飲食紀錄】\n`;
+            msg += `• 早餐：${data.meals.breakfast.text || "無"}（蛋白${data.meals.breakfast.pro}份 / 纖維${data.meals.breakfast.fib}份）\n`;
+            msg += `• 午餐：${data.meals.lunch.text || "無"}（蛋白${data.meals.lunch.pro}份 / 纖維${data.meals.lunch.fib}份）\n`;
+            msg += `• 下午茶：${data.meals.tea.text || "無"}（蛋白${data.meals.tea.pro}份 / 纖維${data.meals.tea.fib}份）\n`;
+            msg += `• 晚餐：${data.meals.dinner.text || "無"}（蛋白${data.meals.dinner.pro}份 / 纖維${data.meals.dinner.fib}份）\n`;
+            msg += `• 宵夜：${data.meals.supper.text || "無"}（蛋白${data.meals.supper.pro}份 / 纖維${data.meals.supper.fib}份）\n`;
+
+            msg += `\n🔺【均衡飲食金字塔評估】\n`;
+            bottomUpTiers.forEach(t => {
+                const statusStr = t.diff > 0
+                    ? `⚠️超出 +${t.diff}${t.unit}`
+                    : (t.diff === 0 ? `✅達標` : `📉不足 ${Math.abs(t.diff)}${t.unit}`);
+                msg += `• ${t.leftTitle}：實際 ${t.actual}${t.unit} / 標準 ${t.std}${t.unit}（${statusStr}）\n`;
+            });
+
+            if (data.advice && data.advice.trim()) {
+                msg += `\n📝【本次諮詢建議】\n${data.advice.trim()}\n`;
+            }
+
+            if (nutList.length > 0) {
+                msg += `\n💊【核心營養素補充建議】\n`;
+                nutList.forEach(n => {
+                    const tag = n.count >= 4 ? "🔥極度推薦" : (n.count >= 2 ? "⭐優先補充" : "●建議補充");
+                    msg += `${tag}｜${n.name}（${n.count}項關聯）\n👉 ${n.benefit}\n\n`;
+                });
+            }
+
+            msg += `✨ 重視飲食生活，就是重視生命！`;
+
+            const ta = document.createElement("textarea");
+            ta.value = msg;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+
+            try {
+                const ok = document.execCommand("copy");
+                if (ok) {
+                    showToast("已複製 LINE 報告文字");
+                } else {
+                    showAlertModal("複製提示", "瀏覽器限制自動複製，請手動選取文字複製。");
+                }
+            } catch (e) {
+                showAlertModal("複製失敗", "無法存取剪貼簿，請手動複製。");
+            }
+            document.body.removeChild(ta);
+        }
+
+        /* ==================== 9. 個案追蹤庫時間軸（直接輸入框 ＋ 即時儲存提示） ==================== */
+        function renderClientProfiles() {
+            const keyword = document.getElementById("search-client-input").value.trim().toLowerCase();
+            const container = document.getElementById("clients-list-container");
+            container.innerHTML = "";
+
+            const matchedClients = appState.clients.filter(c =>
+                c.clientName.toLowerCase().includes(keyword)
+            );
+
+            if (matchedClients.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-placeholder">
+                        ${keyword ? "找不到符合該姓名的客戶檔案。" : "目前尚無客戶建檔資料"}
+                    </div>
+                `;
+                return;
+            }
+
+            matchedClients.forEach(client => {
+                const isExpanded = !!appState.expandedClients[client.clientName];
+                const latestRec = client.records[0] || {};
+                const sexStr = client.sex || "";
+                const ageStr = client.age ? `${client.age}歲` : "";
+                const latestDate = latestRec.date || "無日期";
+
+                const card = document.createElement("div");
+                card.className = "client-profile-card";
+
+                const header = document.createElement("div");
+                header.className = "client-profile-header";
+                header.innerHTML = `
+                    <div class="client-main-info">
+                        <h3>
+                            <span>${isExpanded ? "▼" : "▶"} ${escapeHtml(client.clientName)}</span>
+                            <span class="visit-count-badge">${client.records.length} 次紀錄</span>
+                        </h3>
+                        <div class="client-sub-meta">
+                            ${escapeHtml([sexStr, ageStr, `最近：${latestDate}`].filter(Boolean).join(" · "))}
+                        </div>
+                    </div>
+                    <div class="client-header-actions">
+                        <button type="button" class="btn-sm btn-track">＋ 新增追蹤</button>
+                        <button type="button" class="btn-sm btn-del-client">刪除</button>
+                    </div>
+                `;
+
+                header.addEventListener("click", (e) => {
+                    if (e.target.closest("button")) return;
+                    appState.expandedClients[client.clientName] = !isExpanded;
+                    renderClientProfiles();
+                });
+
+                header.querySelector(".btn-track").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    startFollowUpForClient(client.clientName);
+                });
+
+                header.querySelector(".btn-del-client").addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    confirmDeleteWholeClient(client.clientName);
+                });
+
+                card.appendChild(header);
+
+                if (isExpanded) {
+                    const drawer = document.createElement("div");
+                    drawer.className = "timeline-drawer";
+
+                    client.records.forEach((rec, index) => {
+                        const item = document.createElement("div");
+                        item.className = "timeline-item";
+                        item.dataset.recId = rec.recordId;
+
+                        const macros = rec.macros || { protein: 0, fiber: 0, starch: 0, fat: 0 };
+                        const symCount = Array.isArray(rec.symptoms) ? rec.symptoms.length : 0;
+                        const waterMl = rec.waterMl || 0;
+                        const weightPart = rec.weight ? `${rec.weight}kg · ` : "";
+                        const savedAdvice = (rec.advice || "").trim();
+                        const hasSavedAdvice = savedAdvice.length > 0;
+
+                        item.innerHTML = `
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-card">
+                                <div class="timeline-top">
+                                    <span class="timeline-date">📅 ${escapeHtml(rec.date || "未填日期")} ${index === 0 ? "（最新）" : ""}</span>
+                                    <span style="font-size:0.74rem;color:var(--text-muted);font-weight:700;">勾選 ${symCount} 項</span>
+                                </div>
+                                <div class="timeline-summary">
+                                    <span class="timeline-summary-line">${escapeHtml(weightPart)}水 ${waterMl}ml</span>
+                                    <span class="timeline-summary-line">蛋白 ${macros.protein}份 · 纖維 ${macros.fiber}份 · 澱粉 ${macros.starch}份 · 油脂 ${macros.fat}份</span>
+                                </div>
+
+                                <div class="timeline-advice-box">
+                                    <div class="timeline-advice-header">
+                                        <div class="timeline-advice-title-wrap">
+                                            <span class="timeline-advice-label">📝 本次諮詢建議</span>
+                                            <span class="advice-saved-badge ${hasSavedAdvice ? "" : "hidden"}">✓ 已儲存</span>
+                                        </div>
+                                        <button type="button" class="btn-advice-edit ${hasSavedAdvice ? "" : "hidden"}">✏️ 編輯</button>
+                                        <button type="button" class="btn-advice-save ${hasSavedAdvice ? "hidden" : ""}">💾 儲存建議</button>
+                                    </div>
+                                    <div class="timeline-advice-saved-text ${hasSavedAdvice ? "" : "hidden"}">${escapeHtml(savedAdvice)}</div>
+                                    <textarea class="timeline-advice-textarea ${hasSavedAdvice ? "hidden" : ""}" placeholder="在此輸入本次給客戶的飲食作息與營養調整建議...">${escapeHtml(savedAdvice)}</textarea>
+                                </div>
+
+                                <div class="timeline-btns">
+                                    <button type="button" class="btn-sm btn-primary btn-view-rep">檢視報告</button>
+                                    <button type="button" class="btn-sm btn-secondary btn-edit-rec">載入編輯</button>
+                                    <button type="button" class="btn-sm btn-danger-outline btn-del-rec">刪除</button>
+                                </div>
+                            </div>
+                        `;
+
+                        const taEl = item.querySelector(".timeline-advice-textarea");
+                        const savedTextEl = item.querySelector(".timeline-advice-saved-text");
+                        const badgeEl = item.querySelector(".advice-saved-badge");
+                        const saveAdviceBtn = item.querySelector(".btn-advice-save");
+                        const editAdviceBtn = item.querySelector(".btn-advice-edit");
+
+                        editAdviceBtn.addEventListener("click", () => {
+                            savedTextEl.classList.add("hidden");
+                            editAdviceBtn.classList.add("hidden");
+                            badgeEl.classList.add("hidden");
+                            taEl.classList.remove("hidden");
+                            saveAdviceBtn.classList.remove("hidden");
+                            taEl.focus();
+                        });
+
+                        saveAdviceBtn.addEventListener("click", () => {
+                            const newText = taEl.value.trim();
+                            rec.advice = newText;
+                            if (appState.editingRecordId === rec.recordId) {
+                                appState.currentAdviceBuffer = newText;
+                            }
+                            saveDatabaseToStorage();
+
+                            if (newText) {
+                                savedTextEl.textContent = newText;
+                                savedTextEl.classList.remove("hidden");
+                                editAdviceBtn.classList.remove("hidden");
+                                badgeEl.classList.remove("hidden");
+                                taEl.classList.add("hidden");
+                                saveAdviceBtn.classList.add("hidden");
+                                showToast("✅ 諮詢建議已儲存");
+                            } else {
+                                savedTextEl.textContent = "";
+                                savedTextEl.classList.add("hidden");
+                                editAdviceBtn.classList.add("hidden");
+                                badgeEl.classList.add("hidden");
+                                taEl.classList.remove("hidden");
+                                saveAdviceBtn.classList.remove("hidden");
+                                showToast("已清空諮詢建議");
+                            }
+                        });
+
+                        item.querySelector(".btn-view-rep").addEventListener("click", () => {
+                            if (!taEl.classList.contains("hidden")) {
+                                rec.advice = taEl.value.trim();
+                                saveDatabaseToStorage();
+                            }
+                            loadRecordIntoForm(client.clientName, rec.recordId, true);
+                            switchTab("report");
+                        });
+
+                        item.querySelector(".btn-edit-rec").addEventListener("click", () => {
+                            if (!taEl.classList.contains("hidden")) {
+                                rec.advice = taEl.value.trim();
+                                saveDatabaseToStorage();
+                            }
+                            loadRecordIntoForm(client.clientName, rec.recordId, true);
+                            switchTab("survey");
+                            showToast(`已載入「${client.clientName}」紀錄`);
+                        });
+
+                        item.querySelector(".btn-del-rec").addEventListener("click", () => {
+                            confirmDeleteSingleRecord(client.clientName, rec.recordId, rec.date);
+                        });
+
+                        drawer.appendChild(item);
+                    });
+
+                    card.appendChild(drawer);
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        function loadRecordIntoForm(clientName, recordId, isEditingExisting) {
+            const client = appState.clients.find(c => c.clientName === clientName);
+            if (!client) return;
+            const rec = client.records.find(r => r.recordId === recordId);
+            if (!rec) return;
+
+            clearAllFieldErrors();
+            appState.activeClientName = client.clientName;
+            appState.editingRecordId = isEditingExisting ? rec.recordId : null;
+            appState.currentAdviceBuffer = isEditingExisting ? (rec.advice || "") : "";
+
+            document.getElementById("inp-name").value = rec.name || client.clientName;
+            document.getElementById("inp-sex").value = rec.sex || client.sex || "";
+            document.getElementById("inp-age").value = rec.age || client.age || "";
+            document.getElementById("inp-date").value = rec.date || "";
+            document.getElementById("inp-height").value = rec.height || client.height || "";
+            document.getElementById("inp-weight").value = rec.weight || "";
+            document.getElementById("inp-job").value = rec.job || "";
+            document.getElementById("inp-bedtime").value = rec.bedtime || "";
+            document.getElementById("inp-supplement").value = rec.supplement || "";
+
+            appState.selectedWater = Array.isArray(rec.waterSources) ? [...rec.waterSources] : [];
+            syncWaterPillsUI();
+            const wVal = rec.waterMl !== undefined ? rec.waterMl : "";
+            document.getElementById("inp-water-ml").value = wVal;
+            syncWaterChipsUI(Number(wVal));
+
+            const m = rec.meals || {};
+            document.getElementById("meal-brk-text").value = m.breakfast ? m.breakfast.text : "";
+            document.getElementById("meal-brk-pro").value = m.breakfast && m.breakfast.pro ? m.breakfast.pro : "";
+            document.getElementById("meal-brk-fib").value = m.breakfast && m.breakfast.fib ? m.breakfast.fib : "";
+
+            document.getElementById("meal-lun-text").value = m.lunch ? m.lunch.text : "";
+            document.getElementById("meal-lun-pro").value = m.lunch && m.lunch.pro ? m.lunch.pro : "";
+            document.getElementById("meal-lun-fib").value = m.lunch && m.lunch.fib ? m.lunch.fib : "";
+
+            document.getElementById("meal-tea-text").value = m.tea ? m.tea.text : "";
+            document.getElementById("meal-tea-pro").value = m.tea && m.tea.pro ? m.tea.pro : "";
+            document.getElementById("meal-tea-fib").value = m.tea && m.tea.fib ? m.tea.fib : "";
+
+            document.getElementById("meal-din-text").value = m.dinner ? m.dinner.text : "";
+            document.getElementById("meal-din-pro").value = m.dinner && m.dinner.pro ? m.dinner.pro : "";
+            document.getElementById("meal-din-fib").value = m.dinner && m.dinner.fib ? m.dinner.fib : "";
+
+            document.getElementById("meal-sup-text").value = m.supper ? m.supper.text : "";
+            document.getElementById("meal-sup-pro").value = m.supper && m.supper.pro ? m.supper.pro : "";
+            document.getElementById("meal-sup-fib").value = m.supper && m.supper.fib ? m.supper.fib : "";
+
+            const mac = rec.macros || {};
+            document.getElementById("inp-starch-total").value = mac.starch !== undefined ? mac.starch : "";
+            document.getElementById("inp-fat-total").value = mac.fat !== undefined ? mac.fat : "";
+            recalcDailyMacros();
+
+            appState.selectedSymptoms = Array.isArray(rec.symptoms) ? [...rec.symptoms] : [];
+            syncSymptomsUI();
+            updateHeaderAndStatus();
+        }
+
+        function startFollowUpForClient(clientName) {
+            const client = appState.clients.find(c => c.clientName === clientName);
+            if (!client) return;
+            const latest = client.records[0] || {};
+
+            clearFormInputsOnly();
+            appState.activeClientName = client.clientName;
+            appState.editingRecordId = null;
+            appState.currentAdviceBuffer = "";
+
+            document.getElementById("inp-name").value = client.clientName;
+            document.getElementById("inp-sex").value = latest.sex || client.sex || "";
+            document.getElementById("inp-age").value = latest.age || client.age || "";
+            setDefaultToday();
+            document.getElementById("inp-height").value = latest.height || client.height || "";
+            document.getElementById("inp-weight").value = latest.weight || "";
+            document.getElementById("inp-job").value = latest.job || "";
+            document.getElementById("inp-bedtime").value = latest.bedtime || "";
+            document.getElementById("inp-supplement").value = latest.supplement || "";
+
+            appState.selectedWater = Array.isArray(latest.waterSources) ? [...latest.waterSources] : [];
+            syncWaterPillsUI();
+
+            updateHeaderAndStatus();
+            switchTab("survey");
+            showToast(`已帶入「${client.clientName}」基本資料`);
+        }
+
+        async function confirmStartNewClient() {
+            const ok = await showConfirmModal(
+                "建立全新客戶檔案",
+                "確定要清空目前表單欄位，建立一位全新客戶嗎？"
+            );
+            if (!ok) return;
+
+            clearFormInputsOnly();
+            appState.activeClientName = null;
+            appState.editingRecordId = null;
+            appState.currentAdviceBuffer = "";
+            updateHeaderAndStatus();
+            switchTab("survey");
+            showToast("已準備建立全新客戶");
+        }
+
+        async function confirmResetCurrentRecord() {
+            const ok = await showConfirmModal(
+                "清空重填確認",
+                "確定要清空目前畫面上的所有輸入欄位與勾選項目嗎？"
+            );
+            if (!ok) return;
+
+            clearFormInputsOnly();
+            appState.activeClientName = null;
+            appState.editingRecordId = null;
+            appState.currentAdviceBuffer = "";
+            updateHeaderAndStatus();
+            showToast("表單已清空");
+        }
+
+        function clearFormInputsOnly() {
+            clearAllFieldErrors();
+            document.getElementById("inp-name").value = "";
+            document.getElementById("inp-sex").value = "";
+            document.getElementById("inp-age").value = "";
+            setDefaultToday();
+            document.getElementById("inp-height").value = "";
+            document.getElementById("inp-weight").value = "";
+            document.getElementById("inp-job").value = "";
+            document.getElementById("inp-bedtime").value = "";
+            document.getElementById("inp-supplement").value = "";
+
+            appState.selectedWater = [];
+            syncWaterPillsUI();
+            document.getElementById("inp-water-ml").value = "";
+            syncWaterChipsUI(null);
+
+            document.getElementById("meal-brk-text").value = "";
+            document.getElementById("meal-brk-pro").value = "";
+            document.getElementById("meal-brk-fib").value = "";
+
+            document.getElementById("meal-lun-text").value = "";
+            document.getElementById("meal-lun-pro").value = "";
+            document.getElementById("meal-lun-fib").value = "";
+
+            document.getElementById("meal-tea-text").value = "";
+            document.getElementById("meal-tea-pro").value = "";
+            document.getElementById("meal-tea-fib").value = "";
+
+            document.getElementById("meal-din-text").value = "";
+            document.getElementById("meal-din-pro").value = "";
+            document.getElementById("meal-din-fib").value = "";
+
+            document.getElementById("meal-sup-text").value = "";
+            document.getElementById("meal-sup-pro").value = "";
+            document.getElementById("meal-sup-fib").value = "";
+
+            document.getElementById("inp-starch-total").value = "";
+            document.getElementById("inp-fat-total").value = "";
+            recalcDailyMacros();
+
+            appState.selectedSymptoms = [];
+            syncSymptomsUI();
+        }
+
+        async function confirmDeleteSingleRecord(clientName, recordId, dateStr) {
+            const ok = await showConfirmModal(
+                "刪除單筆紀錄",
+                `確定要刪除「${clientName}」在 ${dateStr || "該次"} 的諮詢紀錄嗎？`
+            );
+            if (!ok) return;
+
+            const clientIdx = appState.clients.findIndex(c => c.clientName === clientName);
+            if (clientIdx === -1) return;
+
+            appState.clients[clientIdx].records = appState.clients[clientIdx].records.filter(r => r.recordId !== recordId);
+            if (appState.clients[clientIdx].records.length === 0) {
+                appState.clients.splice(clientIdx, 1);
+            }
+
+            if (appState.editingRecordId === recordId) {
+                appState.editingRecordId = null;
+                appState.currentAdviceBuffer = "";
+            }
+
+            saveDatabaseToStorage();
+            updateHeaderAndStatus();
+            renderClientProfiles();
+            showToast("已刪除該筆紀錄");
+        }
+
+        async function confirmDeleteWholeClient(clientName) {
+            const ok = await showConfirmModal(
+                "刪除客戶檔案",
+                `確定要永久刪除客戶「${clientName}」及其名下所有歷史追蹤紀錄嗎？`
+            );
+            if (!ok) return;
+
+            appState.clients = appState.clients.filter(c => c.clientName !== clientName);
+            if (appState.activeClientName === clientName) {
+                appState.activeClientName = null;
+                appState.editingRecordId = null;
+                appState.currentAdviceBuffer = "";
+            }
+
+            saveDatabaseToStorage();
+            updateHeaderAndStatus();
+            renderClientProfiles();
+            showToast(`已刪除「${clientName}」檔案`);
+        }
+
+        /* ==================== 10. 自訂 Modal 與 Toast 工具 ==================== */
+        function showAlertModal(title, message) {
+            return new Promise(resolve => {
+                document.getElementById("modal-title").textContent = title;
+                document.getElementById("modal-body").textContent = message;
+                document.getElementById("modal-cancel").classList.add("hidden");
+                document.getElementById("custom-modal").classList.remove("hidden");
+                modalResolveFn = resolve;
+            });
+        }
+
+        function showConfirmModal(title, message) {
+            return new Promise(resolve => {
+                document.getElementById("modal-title").textContent = title;
+                document.getElementById("modal-body").textContent = message;
+                document.getElementById("modal-cancel").classList.remove("hidden");
+                document.getElementById("custom-modal").classList.remove("hidden");
+                modalResolveFn = resolve;
+            });
+        }
+
+        function resolveModal(result) {
+            document.getElementById("custom-modal").classList.add("hidden");
+            if (modalResolveFn) {
+                modalResolveFn(result);
+                modalResolveFn = null;
+            }
+        }
+
+        function showToast(text) {
+            const el = document.getElementById("toast");
+            el.textContent = text;
+            el.classList.remove("hidden");
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                el.classList.add("hidden");
+            }, 2500);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
