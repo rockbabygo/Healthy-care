@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <link rel="apple-touch-icon" href="icon.jpg">
-    <link rel="icon" type="image/jpg" href="icon.jpg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>專業健康諮詢與個案追蹤系統</title>
+    <!-- 內嵌專屬 SVG 向量 Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23065f46'/%3E%3Cpolygon points='32,11 11,50 53,50' fill='none' stroke='%23f59e0b' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M32,49 C32,37 25,30 16,28 C17,37 23,43 32,43' fill='%2334d399'/%3E%3Cpath d='M32,47 C32,33 39,25 49,23 C48,33 41,40 32,40' fill='%23a7f3d0'/%3E%3C/svg%3E">
     <style>
         /* ==================== 1. 核心變數與全局防溢出鎖定 ==================== */
         :root {
@@ -14,14 +14,15 @@
             --primary-light: #ecfdf5;
             --primary-border: #a7f3d0;
             --sage-bg: #f4f8f6;
-            --sage-border: #d1e0d8;
+            --sage-border: #cfe0d7;
             --sage-input: #b8cec2;
             --amber: #b45309;
             --amber-light: #fef3c7;
             --blue: #1d4ed8;
             --blue-light: #eff6ff;
-            --purple: #6d28d9;
+            --purple: #5b21b6;
             --purple-light: #f5f3ff;
+            --purple-border: #ddd6fe;
             --danger: #dc2626;
             --danger-light: #fef2f2;
             --bg-body: #f1f5f9;
@@ -61,7 +62,7 @@
             padding-bottom: 72px;
         }
 
-        button, .pill-btn, .btn-chip, .nav-tab, .btn, .btn-sm, .btn-tool {
+        button, .pill-btn, .btn-chip, .nav-tab, .btn, .btn-sm, .btn-tool, .step-btn {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -69,14 +70,41 @@
             touch-action: manipulation;
         }
 
-        /* ==================== 2. 頂部固定導覽列 ==================== */
+        /* 純色無底色線條圖示通用樣式 */
+        .mono-icon {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            vertical-align: middle;
+            background: none !important;
+        }
+
+        .mono-icon-sm {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+            vertical-align: middle;
+            background: none !important;
+        }
+
+        /* ==================== 2. 頂部固定導覽列與顯眼備份列 ==================== */
         header.app-header {
             background: linear-gradient(135deg, #065f46 0%, #047857 100%);
             color: #ffffff;
             position: sticky;
             top: 0;
             z-index: 100;
-            padding: 12px 12px 10px;
+            padding: 10px 12px;
             box-shadow: 0 4px 12px rgba(6, 95, 70, 0.22);
             width: 100%;
         }
@@ -91,35 +119,71 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 9px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
             gap: 8px;
-            margin-bottom: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .brand-logo-svg {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
         }
 
         .app-title {
-            font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+            font-size: clamp(0.88rem, 3.4vw, 1.1rem);
             font-weight: 800;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.2px;
             min-width: 0;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        .btn-new-top {
-            background-color: rgba(255, 255, 255, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.38);
+        .header-quick-tools {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .btn-header-pill {
+            background-color: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.36);
             color: #ffffff;
-            padding: 6px 11px;
+            height: 30px;
+            padding: 0 9px;
             border-radius: 999px;
-            font-size: 0.78rem;
+            font-size: 0.74rem;
             font-weight: 700;
             cursor: pointer;
-            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             transition: background 0.15s;
         }
 
-        .btn-new-top:hover {
+        .btn-header-pill:hover {
             background-color: rgba(255, 255, 255, 0.28);
+        }
+
+        .btn-header-pill.gold-accent {
+            background-color: #f59e0b;
+            border-color: #fbbf24;
+            color: #1e1b4b;
+        }
+
+        .btn-header-pill.gold-accent:hover {
+            background-color: #fbbf24;
         }
 
         .nav-tabs {
@@ -134,7 +198,7 @@
             padding: 8px 4px;
             border: none;
             border-radius: 999px;
-            font-size: clamp(0.76rem, 2.9vw, 0.88rem);
+            font-size: clamp(0.78rem, 3vw, 0.88rem);
             font-weight: 700;
             cursor: pointer;
             background-color: rgba(255, 255, 255, 0.16);
@@ -243,10 +307,9 @@
             font-size: clamp(0.95rem, 3.4vw, 1.08rem);
             font-weight: 800;
             color: var(--primary);
-        }
-
-        .card-header.diet .card-title {
-            color: #065f46;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
 
         .card-header.symptom .card-title {
@@ -375,7 +438,6 @@
             box-shadow: 0 2px 5px rgba(2, 132, 199, 0.25);
         }
 
-        /* 獨立滿寬列：單排輸入框 + ml + 5顆等分按鈕（360px 螢幕絕不溢位） */
         .water-single-row-block {
             margin-top: 12px;
             width: 100%;
@@ -448,7 +510,7 @@
             color: #ffffff;
         }
 
-        /* ==================== 6. 五餐飲食紀錄（柔和鼠尾草綠協調配色） ==================== */
+        /* ==================== 6. 五餐飲食紀錄（純色無底色圖示 + 步進器 ±1） ==================== */
         .meals-grid {
             display: grid;
             grid-template-columns: minmax(0, 1fr);
@@ -474,55 +536,124 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
+            gap: 4px;
             flex-wrap: nowrap;
             margin-bottom: 8px;
             width: 100%;
         }
 
         .meal-badge {
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 800;
             color: var(--primary);
             white-space: nowrap;
             flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: none !important;
         }
 
         .meal-portions-group {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             flex-shrink: 0;
         }
 
         .portion-control {
             display: inline-flex;
             align-items: center;
-            gap: 3px;
-            font-size: 0.75rem;
+            gap: 2px;
+            font-size: 0.72rem;
             font-weight: 700;
             color: #334155;
             white-space: nowrap;
         }
 
-        .portion-control input {
-            width: 46px;
-            height: 32px;
-            padding: 0 3px;
+        /* 步進器元件：- [數字] + (以 1 為基準) */
+        .stepper-wrap {
+            display: inline-flex;
+            align-items: center;
             border: 1.5px solid var(--sage-input);
             border-radius: var(--radius-sm);
             background-color: #ffffff;
-            font-size: 14px;
+            overflow: hidden;
+            height: 30px;
+        }
+
+        .stepper-wrap.wide-stepper {
+            width: 100%;
+            height: 40px;
+            border-color: var(--border);
+            border-radius: var(--radius-md);
+        }
+
+        .stepper-wrap.input-error {
+            border-color: var(--danger) !important;
+            background-color: var(--danger-light) !important;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+        }
+
+        .step-btn {
+            width: 24px;
+            height: 100%;
+            border: none;
+            background-color: #f1f5f9;
+            color: var(--primary);
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            padding: 0;
+            transition: background 0.12s;
+        }
+
+        .wide-stepper .step-btn {
+            width: 38px;
+            font-size: 17px;
+        }
+
+        .step-btn:hover {
+            background-color: #e2e8f0;
+        }
+
+        .step-btn:active {
+            background-color: #cbd5e1;
+        }
+
+        .stepper-input {
+            width: 30px;
+            height: 100%;
+            border: none;
+            border-left: 1px solid #e2e8f0;
+            border-right: 1px solid #e2e8f0;
+            background-color: transparent;
+            font-size: 13.5px;
             font-weight: 800;
             color: var(--text-main);
             text-align: center;
             outline: none;
+            padding: 0;
             appearance: none;
             -webkit-appearance: none;
+            -moz-appearance: textfield;
         }
 
-        .portion-control input:focus {
-            border-color: var(--primary);
+        .wide-stepper .stepper-input {
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            font-size: 15px;
+        }
+
+        .stepper-input::-webkit-outer-spin-button,
+        .stepper-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
         }
 
         .meal-food-input {
@@ -542,7 +673,6 @@
             border-color: var(--primary);
         }
 
-        /* 即時總份數摘要列 */
         .live-macro-bar {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -579,7 +709,6 @@
             flex-shrink: 0;
         }
 
-        /* 底部必填澱粉與油脂（2欄等寬） */
         .required-macro-row {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -589,7 +718,7 @@
             border-top: 1px dashed #cbd5e1;
         }
 
-        /* ==================== 7. 健康狀況自主檢視（可自由新增/刪減＋代碼開關） ==================== */
+        /* ==================== 7. 健康狀況自主檢視 ==================== */
         .symptom-toolbar {
             display: flex;
             flex-wrap: wrap;
@@ -620,6 +749,9 @@
             border: 1.5px solid #cbd5e1;
             background-color: #ffffff;
             color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             transition: all 0.15s;
         }
 
@@ -703,7 +835,6 @@
             transform: translateX(16px);
         }
 
-        /* 病症響應式網格：手機2欄、小平板3欄、平板/桌機5欄 */
         .symptoms-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -855,13 +986,17 @@
             width: 100%;
             min-width: 0;
             height: 44px;
-            padding: 0 6px;
+            padding: 0 8px;
             border: none;
             border-radius: var(--radius-md);
             font-size: clamp(0.76rem, 2.8vw, 0.88rem);
             font-weight: 700;
             cursor: pointer;
             text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
             transition: all 0.15s ease;
         }
 
@@ -898,7 +1033,7 @@
             background-color: var(--danger-light);
         }
 
-        /* ==================== 9. 分頁二：分析報告（無諮詢建議框，清爽金字塔） ==================== */
+        /* ==================== 9. 分頁二：分析報告 ==================== */
         .report-summary-card {
             background-color: var(--primary-light);
             border: 1.5px solid var(--primary-border);
@@ -953,6 +1088,10 @@
             color: #065f46;
             letter-spacing: 2px;
             margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
 
         .pyramid-legend {
@@ -1004,7 +1143,6 @@
             letter-spacing: 1px;
         }
 
-        /* 營養素需求排行 */
         .nutrient-item-card {
             border: 1.5px solid #e2e8f0;
             border-radius: var(--radius-lg);
@@ -1068,7 +1206,77 @@
             line-height: 1.5;
         }
 
-        /* ==================== 10. 分頁三：個案追蹤庫時間軸（直接輸入諮詢建議版面） ==================== */
+        /* ==================== 10. 分頁三：歷史個案與顯眼備份/還原區塊 ==================== */
+        .backup-prominent-card {
+            background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+            border: 2px solid #6ee7b7;
+            border-radius: var(--radius-lg);
+            padding: 12px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .backup-prominent-title {
+            font-size: 0.82rem;
+            font-weight: 800;
+            color: #065f46;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .backup-btn-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .btn-backup-main {
+            height: 42px;
+            padding: 0 10px;
+            border-radius: var(--radius-md);
+            font-size: clamp(0.8rem, 3vw, 0.9rem);
+            font-weight: 800;
+            cursor: pointer;
+            border: none;
+            background-color: #065f46;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(6, 95, 70, 0.25);
+            transition: background 0.15s;
+        }
+
+        .btn-backup-main:hover {
+            background-color: #047857;
+        }
+
+        .btn-restore-main {
+            height: 42px;
+            padding: 0 10px;
+            border-radius: var(--radius-md);
+            font-size: clamp(0.8rem, 3vw, 0.9rem);
+            font-weight: 800;
+            cursor: pointer;
+            border: 1.5px solid #2563eb;
+            background-color: #ffffff;
+            color: #1d4ed8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
+            transition: background 0.15s;
+        }
+
+        .btn-restore-main:hover {
+            background-color: #dbeafe;
+        }
+
         .cases-toolbar {
             display: flex;
             gap: 8px;
@@ -1155,6 +1363,10 @@
             font-weight: 700;
             border: none;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
         }
 
         .btn-track {
@@ -1179,7 +1391,6 @@
             color: #ffffff;
         }
 
-        /* 時間軸抽屜 */
         .timeline-drawer {
             background-color: #f8fafc;
             border-top: 1px solid #e2e8f0;
@@ -1237,6 +1448,9 @@
             font-size: 0.84rem;
             font-weight: 800;
             color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .timeline-summary {
@@ -1253,10 +1467,10 @@
             text-overflow: ellipsis;
         }
 
-        /* 紫色諮詢建議框（儲存後隱藏白色輸入框，僅保留紫色框顯示文字） */
+        /* 本次諮詢建議：純紫色框顯示 + 編輯切換 */
         .timeline-advice-box {
             background-color: var(--purple-light);
-            border: 1px solid #ddd6fe;
+            border: 1px solid var(--purple-border);
             border-radius: var(--radius-md);
             padding: 10px 11px;
             margin-bottom: 10px;
@@ -1280,8 +1494,11 @@
         .timeline-advice-label {
             font-size: 0.78rem;
             font-weight: 800;
-            color: #5b21b6;
+            color: var(--purple);
             white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .advice-saved-badge {
@@ -1305,6 +1522,9 @@
             cursor: pointer;
             background-color: #7c3aed;
             color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             transition: background 0.15s;
             flex-shrink: 0;
         }
@@ -1321,8 +1541,11 @@
             font-size: 0.72rem;
             font-weight: 700;
             cursor: pointer;
-            background-color: rgba(255, 255, 255, 0.65);
-            color: #5b21b6;
+            background-color: rgba(255, 255, 255, 0.72);
+            color: var(--purple);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             transition: background 0.15s;
             flex-shrink: 0;
         }
@@ -1333,7 +1556,7 @@
 
         .timeline-advice-saved-text {
             font-size: 0.84rem;
-            color: #3b0764;
+            color: var(--purple);
             line-height: 1.55;
             white-space: pre-wrap;
             word-break: break-word;
@@ -1517,12 +1740,25 @@
 
     <!-- 全域自訂確認/提醒視窗 -->
     <div id="custom-modal" class="modal-overlay hidden">
-        <div class="modal-dialog" style="max-width: 350px;">
+        <div class="modal-dialog" style="max-width: 360px;">
             <div class="modal-title" id="modal-title">系統提示</div>
             <div class="modal-msg" id="modal-body">內容</div>
             <div class="modal-footer">
                 <button type="button" id="modal-cancel" class="btn-sm btn-secondary hidden" onclick="resolveModal(false)">取消</button>
                 <button type="button" id="modal-ok" class="btn-sm btn-primary" onclick="resolveModal(true)">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 匯入還原模式選擇視窗 -->
+    <div id="restore-choice-modal" class="modal-overlay hidden">
+        <div class="modal-dialog" style="max-width: 370px;">
+            <div class="modal-title">選擇資料還原方式</div>
+            <div class="modal-msg" id="restore-preview-msg">已讀取備份檔案，請選擇還原方式：</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                <button type="button" class="btn btn-primary" style="height:40px;" onclick="executeRestore('merge')">智慧合併（保留現有＋匯入新紀錄）</button>
+                <button type="button" class="btn btn-danger-outline" style="height:40px;" onclick="executeRestore('overwrite')">完整覆蓋（以備份檔取代全部資料）</button>
+                <button type="button" class="btn btn-secondary" style="height:38px;" onclick="closeRestoreModal()">取消</button>
             </div>
         </div>
     </div>
@@ -1550,17 +1786,49 @@
         </div>
     </div>
 
-    <!-- 頂部固定導覽列 -->
+    <!-- 隱藏的備份檔案選擇器 -->
+    <input type="file" id="import-backup-file" accept=".json,application/json" class="hidden" onchange="handleBackupFileSelected(event)">
+
+    <!-- 頂部固定導覽列（含專屬 SVG 品牌 Logo 與顯眼備份/還原入口） -->
     <header class="app-header">
         <div class="header-inner">
             <div class="app-title-row">
-                <div class="app-title">🩺 健康諮詢與個案追蹤系統</div>
-                <button type="button" class="btn-new-top" onclick="confirmStartNewClient()">＋ 建立新客戶</button>
+                <div class="brand-wrap">
+                    <svg class="brand-logo-svg" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-label="系統標誌">
+                        <defs>
+                            <linearGradient id="logo-bg-grad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#047857"/>
+                                <stop offset="100%" stop-color="#022c22"/>
+                            </linearGradient>
+                            <linearGradient id="logo-gold-grad" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#fcd34d"/>
+                                <stop offset="100%" stop-color="#d97706"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="64" height="64" rx="16" fill="url(#logo-bg-grad)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+                        <polygon points="32,12 12,50 52,50" fill="none" stroke="url(#logo-gold-grad)" stroke-width="3.2" stroke-linejoin="round"/>
+                        <path d="M32,49 C32,37 25,30 16,28 C17,37 23,43 32,43" fill="#34d399"/>
+                        <path d="M32,47 C32,33 39,25 49,23 C48,33 41,40 32,40" fill="#a7f3d0"/>
+                        <circle cx="32" cy="21" r="2.2" fill="#fde68a"/>
+                    </svg>
+                    <div class="app-title">健康諮詢與個案追蹤系統</div>
+                </div>
+                <div class="header-quick-tools">
+                    <button type="button" class="btn-header-pill gold-accent" onclick="exportDatabaseBackup()" title="匯出備份檔案">
+                        <svg class="mono-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>備份</span>
+                    </button>
+                    <button type="button" class="btn-header-pill" onclick="triggerImportBackup()" title="匯入還原備份">
+                        <svg class="mono-icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span>還原</span>
+                    </button>
+                    <button type="button" class="btn-header-pill" onclick="confirmStartNewClient()">＋ 新客戶</button>
+                </div>
             </div>
             <nav class="nav-tabs">
                 <button type="button" id="tab-survey" class="nav-tab active" onclick="switchTab('survey')">問卷填寫</button>
                 <button type="button" id="tab-report" class="nav-tab" onclick="switchTab('report')">分析報告</button>
-                <button type="button" id="tab-cases" class="nav-tab" onclick="switchTab('cases')">個案追蹤庫 (<span id="total-clients-badge">0</span>)</button>
+                <button type="button" id="tab-cases" class="nav-tab" onclick="switchTab('cases')">歷史個案 (<span id="total-clients-badge">0</span>)</button>
             </nav>
         </div>
     </header>
@@ -1577,7 +1845,10 @@
             <!-- 1. 客戶基本資料與飲水習慣 -->
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">1. 客戶基本資料與飲水習慣</div>
+                    <div class="card-title">
+                        <svg class="mono-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>1. 客戶基本資料與飲水習慣</span>
+                    </div>
                 </div>
 
                 <div class="form-grid-aligned">
@@ -1649,20 +1920,42 @@
                 </div>
             </div>
 
-            <!-- 2. 五餐飲食紀錄（柔和鼠尾草綠協調配色 ＋ 上方份數排版） -->
+            <!-- 2. 五餐飲食紀錄（純色無底色線條圖示 + ±1 份數步進器） -->
             <div class="card">
                 <div class="card-header diet">
-                    <div class="card-title">2. 五餐飲食紀錄</div>
+                    <div class="card-title">
+                        <svg class="mono-icon" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                        <span>2. 五餐飲食紀錄</span>
+                    </div>
                 </div>
 
                 <div class="meals-grid">
                     <!-- 早餐 -->
                     <div class="meal-box">
                         <div class="meal-top-row">
-                            <span class="meal-badge">🌅 早餐</span>
+                            <span class="meal-badge">
+                                <svg class="mono-icon-sm" viewBox="0 0 24 24"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/><line x1="23" y1="22" x2="1" y2="22"/><polyline points="8 6 12 2 16 6"/></svg>
+                                <span>早餐</span>
+                            </span>
                             <div class="meal-portions-group">
-                                <label class="portion-control">蛋白質<input type="number" id="meal-brk-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
-                                <label class="portion-control">纖維質<input type="number" id="meal-brk-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <div class="portion-control">
+                                    <span>蛋白質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-brk-pro', -1)">−</button>
+                                        <input type="number" id="meal-brk-pro" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-brk-pro', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
+                                <div class="portion-control">
+                                    <span>纖維質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-brk-fib', -1)">−</button>
+                                        <input type="number" id="meal-brk-fib" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-brk-fib', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
                             </div>
                         </div>
                         <input type="text" id="meal-brk-text" class="meal-food-input" placeholder="輸入早餐內容">
@@ -1671,10 +1964,29 @@
                     <!-- 午餐 -->
                     <div class="meal-box">
                         <div class="meal-top-row">
-                            <span class="meal-badge">☀️ 午餐</span>
+                            <span class="meal-badge">
+                                <svg class="mono-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                                <span>午餐</span>
+                            </span>
                             <div class="meal-portions-group">
-                                <label class="portion-control">蛋白質<input type="number" id="meal-lun-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
-                                <label class="portion-control">纖維質<input type="number" id="meal-lun-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <div class="portion-control">
+                                    <span>蛋白質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-lun-pro', -1)">−</button>
+                                        <input type="number" id="meal-lun-pro" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-lun-pro', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
+                                <div class="portion-control">
+                                    <span>纖維質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-lun-fib', -1)">−</button>
+                                        <input type="number" id="meal-lun-fib" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-lun-fib', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
                             </div>
                         </div>
                         <input type="text" id="meal-lun-text" class="meal-food-input" placeholder="輸入午餐內容">
@@ -1683,10 +1995,29 @@
                     <!-- 下午茶 -->
                     <div class="meal-box">
                         <div class="meal-top-row">
-                            <span class="meal-badge">☕ 下午茶</span>
+                            <span class="meal-badge">
+                                <svg class="mono-icon-sm" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                                <span>下午茶</span>
+                            </span>
                             <div class="meal-portions-group">
-                                <label class="portion-control">蛋白質<input type="number" id="meal-tea-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
-                                <label class="portion-control">纖維質<input type="number" id="meal-tea-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <div class="portion-control">
+                                    <span>蛋白質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-tea-pro', -1)">−</button>
+                                        <input type="number" id="meal-tea-pro" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-tea-pro', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
+                                <div class="portion-control">
+                                    <span>纖維質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-tea-fib', -1)">−</button>
+                                        <input type="number" id="meal-tea-fib" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-tea-fib', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
                             </div>
                         </div>
                         <input type="text" id="meal-tea-text" class="meal-food-input" placeholder="輸入下午茶內容">
@@ -1695,10 +2026,29 @@
                     <!-- 晚餐 -->
                     <div class="meal-box">
                         <div class="meal-top-row">
-                            <span class="meal-badge">🌙 晚餐</span>
+                            <span class="meal-badge">
+                                <svg class="mono-icon-sm" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                                <span>晚餐</span>
+                            </span>
                             <div class="meal-portions-group">
-                                <label class="portion-control">蛋白質<input type="number" id="meal-din-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
-                                <label class="portion-control">纖維質<input type="number" id="meal-din-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <div class="portion-control">
+                                    <span>蛋白質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-din-pro', -1)">−</button>
+                                        <input type="number" id="meal-din-pro" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-din-pro', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
+                                <div class="portion-control">
+                                    <span>纖維質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-din-fib', -1)">−</button>
+                                        <input type="number" id="meal-din-fib" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-din-fib', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
                             </div>
                         </div>
                         <input type="text" id="meal-din-text" class="meal-food-input" placeholder="輸入晚餐內容">
@@ -1707,10 +2057,29 @@
                     <!-- 宵夜 -->
                     <div class="meal-box">
                         <div class="meal-top-row">
-                            <span class="meal-badge">🌃 宵夜</span>
+                            <span class="meal-badge">
+                                <svg class="mono-icon-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span>宵夜</span>
+                            </span>
                             <div class="meal-portions-group">
-                                <label class="portion-control">蛋白質<input type="number" id="meal-sup-pro" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
-                                <label class="portion-control">纖維質<input type="number" id="meal-sup-fib" placeholder="0" min="0" step="0.5" oninput="recalcDailyMacros()">份</label>
+                                <div class="portion-control">
+                                    <span>蛋白質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-sup-pro', -1)">−</button>
+                                        <input type="number" id="meal-sup-pro" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-sup-pro', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
+                                <div class="portion-control">
+                                    <span>纖維質</span>
+                                    <div class="stepper-wrap">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-sup-fib', -1)">−</button>
+                                        <input type="number" id="meal-sup-fib" class="stepper-input" value="0" min="0" step="1" oninput="recalcDailyMacros()">
+                                        <button type="button" class="step-btn" onclick="stepInputValue('meal-sup-fib', 1)">+</button>
+                                    </div>
+                                    <span>份</span>
+                                </div>
                             </div>
                         </div>
                         <input type="text" id="meal-sup-text" class="meal-food-input" placeholder="輸入宵夜內容">
@@ -1729,15 +2098,23 @@
                     </div>
                 </div>
 
-                <!-- 底部必填澱粉與油脂（2欄等寬） -->
+                <!-- 底部必填澱粉與油脂（±1 份數步進器） -->
                 <div class="required-macro-row">
                     <div class="form-group">
                         <label for="inp-starch-total">全日澱粉份數<span class="req-star">*</span></label>
-                        <input type="number" id="inp-starch-total" class="input-field" style="background:#ffffff;font-weight:700;" placeholder="請輸入份數" min="0" step="0.5" oninput="clearFieldError('inp-starch-total')">
+                        <div class="stepper-wrap wide-stepper" id="starch-stepper-box">
+                            <button type="button" class="step-btn" onclick="stepMacroField('inp-starch-total', -1)">−</button>
+                            <input type="number" id="inp-starch-total" class="stepper-input" placeholder="請輸入份數" min="0" step="1" oninput="clearMacroBoxError('inp-starch-total')">
+                            <button type="button" class="step-btn" onclick="stepMacroField('inp-starch-total', 1)">+</button>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="inp-fat-total">全日油脂份數<span class="req-star">*</span></label>
-                        <input type="number" id="inp-fat-total" class="input-field" style="background:#ffffff;font-weight:700;" placeholder="請輸入份數" min="0" step="0.5" oninput="clearFieldError('inp-fat-total')">
+                        <div class="stepper-wrap wide-stepper" id="fat-stepper-box">
+                            <button type="button" class="step-btn" onclick="stepMacroField('inp-fat-total', -1)">−</button>
+                            <input type="number" id="inp-fat-total" class="stepper-input" placeholder="請輸入份數" min="0" step="1" oninput="clearMacroBoxError('inp-fat-total')">
+                            <button type="button" class="step-btn" onclick="stepMacroField('inp-fat-total', 1)">+</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1745,7 +2122,10 @@
             <!-- 3. 健康狀況自主檢視 -->
             <div class="card">
                 <div class="card-header symptom">
-                    <div class="card-title">3. 健康狀況自主檢視</div>
+                    <div class="card-title">
+                        <svg class="mono-icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        <span>3. 健康狀況自主檢視</span>
+                    </div>
                     <label class="toggle-wrapper">
                         <span class="toggle-label-text" id="code-toggle-label">顯示關聯營養素</span>
                         <span class="switch">
@@ -1758,9 +2138,18 @@
                 <!-- 工具列 -->
                 <div class="symptom-toolbar">
                     <div class="symptom-tool-btns">
-                        <button type="button" class="btn-tool add-sym" onclick="openSymptomEditorModal(null)">➕ 新增病症</button>
-                        <button type="button" id="btn-toggle-manage-sym" class="btn-tool edit-sym" onclick="toggleSymptomManageMode()">⚙️ 編輯/刪減</button>
-                        <button type="button" class="btn-tool reset-sym" onclick="confirmResetDefaultSymptoms()">↺ 恢復預設</button>
+                        <button type="button" class="btn-tool add-sym" onclick="openSymptomEditorModal(null)">
+                            <svg class="mono-icon-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>新增病症</span>
+                        </button>
+                        <button type="button" id="btn-toggle-manage-sym" class="btn-tool edit-sym" onclick="toggleSymptomManageMode()">
+                            <svg class="mono-icon-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            <span>編輯/刪減</span>
+                        </button>
+                        <button type="button" class="btn-tool reset-sym" onclick="confirmResetDefaultSymptoms()">
+                            <svg class="mono-icon-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                            <span>恢復預設</span>
+                        </button>
                     </div>
                     <span style="font-size:0.74rem;color:var(--text-muted);font-weight:700;" id="total-sym-items-label">共 60 項</span>
                 </div>
@@ -1785,13 +2174,22 @@
                 <div id="report-summary-box" class="report-summary-card"></div>
 
                 <div class="report-actions-bar no-print">
-                    <button type="button" class="btn btn-primary" onclick="copyLineReport()">📋 複製 LINE 報告</button>
-                    <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ 列印 / 另存 PDF</button>
+                    <button type="button" class="btn btn-primary" onclick="copyLineReport()">
+                        <svg class="mono-icon-sm" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        <span>複製 LINE 報告</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="window.print()">
+                        <svg class="mono-icon-sm" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        <span>列印 / 另存 PDF</span>
+                    </button>
                 </div>
 
                 <!-- 五層連續平滑填滿三角形飲食金字塔 -->
                 <div class="pyramid-wrapper">
-                    <div class="pyramid-heading">⚖️ 均衡的飲食</div>
+                    <div class="pyramid-heading">
+                        <svg class="mono-icon" style="width:20px;height:20px;" viewBox="0 0 24 24"><polygon points="12 3 2 20 22 20"/><line x1="6.5" y1="12.5" x2="17.5" y2="12.5"/></svg>
+                        <span>均衡的飲食</span>
+                    </div>
                     <div class="pyramid-legend">
                         <span class="legend-item"><i class="legend-swatch" style="background:#10b981;"></i>達標填滿</span>
                         <span class="legend-item"><i class="legend-swatch" style="border:1.5px solid #cbd5e1;background:#ffffff;"></i>未達標準缺口</span>
@@ -1814,11 +2212,29 @@
             </div>
         </section>
 
-        <!-- ==================== 分頁三：個案追蹤庫 ==================== -->
+        <!-- ==================== 分頁三：歷史個案（顯眼備份/還原區塊 + 追蹤時間軸） ==================== -->
         <section id="panel-cases" class="hidden">
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title">客戶建檔與持續追蹤資料庫</div>
+                    <div class="card-title">歷史個案與持續追蹤資料庫</div>
+                </div>
+
+                <!-- 顯眼的一鍵匯出備份 & 匯入還原操作區 -->
+                <div class="backup-prominent-card">
+                    <div class="backup-prominent-title">
+                        <span>資料安全備份與跨裝置移轉</span>
+                        <span style="font-size:0.72rem;color:#475569;font-weight:600;">建議定期匯出保存</span>
+                    </div>
+                    <div class="backup-btn-grid">
+                        <button type="button" class="btn-backup-main" onclick="exportDatabaseBackup()">
+                            <svg class="mono-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            <span>匯出備份</span>
+                        </button>
+                        <button type="button" class="btn-restore-main" onclick="triggerImportBackup()">
+                            <svg class="mono-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <span>匯入還原</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="cases-toolbar">
@@ -1931,8 +2347,9 @@
         };
 
         /* ==================== 2. 應用程式狀態與儲存鍵 ==================== */
-        const DB_STORAGE_KEY = "health_consultant_client_profiles_v6";
-        const SYMPTOMS_STORAGE_KEY = "health_consultant_custom_symptoms_v6";
+        const DB_STORAGE_KEY = "health_tracker_cases_v4";
+        const SYMPTOMS_STORAGE_KEY = "health_tracker_symptoms_v4";
+        const LEGACY_DB_KEY = "health_consultant_client_profiles_v6";
 
         let appState = {
             symptomsDb: [],
@@ -1953,6 +2370,7 @@
             allAvailableNuts: []
         };
 
+        let pendingRestorePayload = null;
         let modalResolveFn = null;
         let toastTimeout = null;
 
@@ -1999,7 +2417,7 @@
 
         function loadDatabaseFromStorage() {
             try {
-                const raw = localStorage.getItem(DB_STORAGE_KEY);
+                const raw = localStorage.getItem(DB_STORAGE_KEY) || localStorage.getItem(LEGACY_DB_KEY);
                 if (raw) {
                     appState.clients = JSON.parse(raw);
                 }
@@ -2016,7 +2434,171 @@
             }
         }
 
-        /* ==================== 4. 飲水、欄位驗證與五餐加總 ==================== */
+        /* ==================== 4. 一鍵備份與還原資料庫 ==================== */
+        function exportDatabaseBackup() {
+            const totalRecords = appState.clients.reduce((acc, c) => acc + (Array.isArray(c.records) ? c.records.length : 0), 0);
+
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, "0");
+            const dd = String(now.getDate()).padStart(2, "0");
+            const dateStamp = `${yyyy}-${mm}-${dd}`;
+
+            const backupObject = {
+                app: "HealthConsultantTracker",
+                version: "7.0",
+                exportedAt: now.toISOString(),
+                clients: appState.clients,
+                symptomsDb: appState.symptomsDb
+            };
+
+            const jsonStr = JSON.stringify(backupObject, null, 2);
+            const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `健康諮詢備份_${dateStamp}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+            showToast(`已匯出備份（共 ${appState.clients.length} 位客戶、${totalRecords} 筆紀錄）`);
+        }
+
+        function triggerImportBackup() {
+            const fileInput = document.getElementById("import-backup-file");
+            fileInput.value = "";
+            fileInput.click();
+        }
+
+        function handleBackupFileSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.clients)) {
+                        showAlertModal("備份檔格式錯誤", "所選檔案不是有效的健康諮詢系統備份檔（缺少客戶資料結構）。");
+                        return;
+                    }
+
+                    const backupClientCount = parsed.clients.length;
+                    const backupRecCount = parsed.clients.reduce((sum, c) => sum + (Array.isArray(c.records) ? c.records.length : 0), 0);
+
+                    pendingRestorePayload = parsed;
+                    document.getElementById("restore-preview-msg").textContent =
+                        `已讀取備份檔（包含 ${backupClientCount} 位客戶、共 ${backupRecCount} 筆諮詢紀錄）。\n請問您要如何還原這份資料？`;
+                    document.getElementById("restore-choice-modal").classList.remove("hidden");
+                } catch (err) {
+                    showAlertModal("讀取失敗", "無法解析備份檔案內容，請確認選擇的是正確的 .json 備份檔。");
+                }
+            };
+            reader.readAsText(file, "UTF-8");
+        }
+
+        function closeRestoreModal() {
+            document.getElementById("restore-choice-modal").classList.add("hidden");
+            pendingRestorePayload = null;
+        }
+
+        function executeRestore(mode) {
+            if (!pendingRestorePayload) return;
+            const incomingClients = pendingRestorePayload.clients || [];
+            const incomingSymptoms = pendingRestorePayload.symptomsDb;
+
+            if (mode === "overwrite") {
+                appState.clients = JSON.parse(JSON.stringify(incomingClients));
+                if (Array.isArray(incomingSymptoms) && incomingSymptoms.length > 0) {
+                    appState.symptomsDb = JSON.parse(JSON.stringify(incomingSymptoms));
+                    saveSymptomsToStorage();
+                    renderSymptomGrid();
+                }
+            } else {
+                // 智慧合併模式：依客戶姓名比對，保留現有資料並匯入/更新紀錄
+                incomingClients.forEach(inClient => {
+                    if (!inClient || !inClient.clientName) return;
+                    const normName = inClient.clientName.trim().toLowerCase();
+                    const existingClient = appState.clients.find(c => c.clientName.trim().toLowerCase() === normName);
+
+                    if (!existingClient) {
+                        appState.clients.push(JSON.parse(JSON.stringify(inClient)));
+                    } else {
+                        if (inClient.sex) existingClient.sex = inClient.sex;
+                        if (inClient.age) existingClient.age = inClient.age;
+                        if (inClient.height) existingClient.height = inClient.height;
+
+                        const inRecords = Array.isArray(inClient.records) ? inClient.records : [];
+                        inRecords.forEach(inRec => {
+                            const matchIdx = existingClient.records.findIndex(r =>
+                                (r.recordId && r.recordId === inRec.recordId) ||
+                                (r.date && r.date === inRec.date && r.savedAt === inRec.savedAt)
+                            );
+                            if (matchIdx > -1) {
+                                existingClient.records[matchIdx] = JSON.parse(JSON.stringify(inRec));
+                            } else {
+                                existingClient.records.push(JSON.parse(JSON.stringify(inRec)));
+                            }
+                        });
+                        existingClient.records.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+                    }
+                });
+
+                if (Array.isArray(incomingSymptoms)) {
+                    incomingSymptoms.forEach(inSym => {
+                        if (!inSym || !inSym.name) return;
+                        const exists = appState.symptomsDb.some(s => s.name === inSym.name);
+                        if (!exists) {
+                            const maxId = appState.symptomsDb.reduce((m, s) => Math.max(m, s.id), 0);
+                            appState.symptomsDb.push({
+                                id: maxId + 1,
+                                name: inSym.name,
+                                nuts: Array.isArray(inSym.nuts) ? [...inSym.nuts] : []
+                            });
+                        }
+                    });
+                    saveSymptomsToStorage();
+                    renderSymptomGrid();
+                }
+            }
+
+            saveDatabaseToStorage();
+            updateHeaderAndStatus();
+            renderClientProfiles();
+            closeRestoreModal();
+
+            const totalRecords = appState.clients.reduce((acc, c) => acc + (Array.isArray(c.records) ? c.records.length : 0), 0);
+            showToast(`還原完成！目前共有 ${appState.clients.length} 位客戶、${totalRecords} 筆紀錄`);
+        }
+
+        /* ==================== 5. 飲水、±1 步進器、欄位驗證與五餐加總 ==================== */
+        function stepInputValue(inputId, delta) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            const current = Math.round(parseFloat(el.value) || 0);
+            const next = Math.max(0, current + delta);
+            el.value = next;
+            recalcDailyMacros();
+        }
+
+        function stepMacroField(inputId, delta) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            const current = el.value.trim() === "" ? 0 : Math.round(parseFloat(el.value) || 0);
+            const next = Math.max(0, current + delta);
+            el.value = next;
+            clearMacroBoxError(inputId);
+        }
+
+        function clearMacroBoxError(inputId) {
+            const boxId = inputId === "inp-starch-total" ? "starch-stepper-box" : "fat-stepper-box";
+            const box = document.getElementById(boxId);
+            if (box) box.classList.remove("input-error");
+        }
+
         function renderWaterPills() {
             const container = document.getElementById("water-source-pills");
             container.innerHTML = "";
@@ -2115,14 +2697,14 @@
             const starchVal = parseFloat(starchEl.value);
             if (starchEl.value.trim() === "" || isNaN(starchVal) || starchVal < 0) {
                 missing.push("全日澱粉份數");
-                starchEl.classList.add("input-error");
+                document.getElementById("starch-stepper-box").classList.add("input-error");
                 if (!firstInvalidEl) firstInvalidEl = starchEl;
             }
 
             const fatVal = parseFloat(fatEl.value);
             if (fatEl.value.trim() === "" || isNaN(fatVal) || fatVal < 0) {
                 missing.push("全日油脂份數");
-                fatEl.classList.add("input-error");
+                document.getElementById("fat-stepper-box").classList.add("input-error");
                 if (!firstInvalidEl) firstInvalidEl = fatEl;
             }
 
@@ -2142,20 +2724,20 @@
         }
 
         function recalcDailyMacros() {
-            const p1 = parseFloat(document.getElementById("meal-brk-pro").value) || 0;
-            const p2 = parseFloat(document.getElementById("meal-lun-pro").value) || 0;
-            const p3 = parseFloat(document.getElementById("meal-tea-pro").value) || 0;
-            const p4 = parseFloat(document.getElementById("meal-din-pro").value) || 0;
-            const p5 = parseFloat(document.getElementById("meal-sup-pro").value) || 0;
+            const p1 = Math.round(parseFloat(document.getElementById("meal-brk-pro").value) || 0);
+            const p2 = Math.round(parseFloat(document.getElementById("meal-lun-pro").value) || 0);
+            const p3 = Math.round(parseFloat(document.getElementById("meal-tea-pro").value) || 0);
+            const p4 = Math.round(parseFloat(document.getElementById("meal-din-pro").value) || 0);
+            const p5 = Math.round(parseFloat(document.getElementById("meal-sup-pro").value) || 0);
 
-            const f1 = parseFloat(document.getElementById("meal-brk-fib").value) || 0;
-            const f2 = parseFloat(document.getElementById("meal-lun-fib").value) || 0;
-            const f3 = parseFloat(document.getElementById("meal-tea-fib").value) || 0;
-            const f4 = parseFloat(document.getElementById("meal-din-fib").value) || 0;
-            const f5 = parseFloat(document.getElementById("meal-sup-fib").value) || 0;
+            const f1 = Math.round(parseFloat(document.getElementById("meal-brk-fib").value) || 0);
+            const f2 = Math.round(parseFloat(document.getElementById("meal-lun-fib").value) || 0);
+            const f3 = Math.round(parseFloat(document.getElementById("meal-tea-fib").value) || 0);
+            const f4 = Math.round(parseFloat(document.getElementById("meal-din-fib").value) || 0);
+            const f5 = Math.round(parseFloat(document.getElementById("meal-sup-fib").value) || 0);
 
-            const totalPro = Math.round((p1 + p2 + p3 + p4 + p5) * 10) / 10;
-            const totalFib = Math.round((f1 + f2 + f3 + f4 + f5) * 10) / 10;
+            const totalPro = p1 + p2 + p3 + p4 + p5;
+            const totalFib = f1 + f2 + f3 + f4 + f5;
 
             document.getElementById("sum-protein-display").textContent = `${totalPro} 份`;
             document.getElementById("sum-fiber-display").textContent = `${totalFib} 份`;
@@ -2163,7 +2745,7 @@
             return { totalPro, totalFib };
         }
 
-        /* ==================== 5. 病症網格渲染（兩行平均排版 ＋ 自由新增/編輯/刪減） ==================== */
+        /* ==================== 6. 病症網格渲染（兩行平均排版 ＋ 自由新增/編輯/刪減） ==================== */
         function formatBalancedNutrientLines(nuts) {
             if (!Array.isArray(nuts) || nuts.length === 0) {
                 return `<span class="code-line">無關聯</span>`;
@@ -2292,7 +2874,9 @@
             appState.manageSymptomsMode = !appState.manageSymptomsMode;
             const btn = document.getElementById("btn-toggle-manage-sym");
             btn.classList.toggle("active", appState.manageSymptomsMode);
-            btn.textContent = appState.manageSymptomsMode ? "✅ 完成編輯" : "⚙️ 編輯/刪減";
+            btn.innerHTML = appState.manageSymptomsMode
+                ? `<svg class="mono-icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span>完成編輯</span>`
+                : `<svg class="mono-icon-sm" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>編輯/刪減</span>`;
             renderSymptomGrid();
             if (appState.manageSymptomsMode) {
                 showToast("已開啟編輯模式，可修改或刪除病症");
@@ -2425,7 +3009,7 @@
             showToast("已恢復預設 60 項病症");
         }
 
-        /* ==================== 6. 狀態列與分頁切換 ==================== */
+        /* ==================== 7. 狀態列與分頁切換 ==================== */
         function updateHeaderAndStatus() {
             document.getElementById("total-clients-badge").textContent = appState.clients.length;
             document.getElementById("status-symptom-count").textContent = `已勾選 ${appState.selectedSymptoms.length} 項`;
@@ -2481,7 +3065,7 @@
             }
         }
 
-        /* ==================== 7. 表單收集與客戶建檔/追蹤儲存 ==================== */
+        /* ==================== 8. 表單收集與客戶建檔/追蹤儲存 ==================== */
         function collectCurrentFormSnapshot() {
             const { totalPro, totalFib } = recalcDailyMacros();
             return {
@@ -2500,35 +3084,35 @@
                 meals: {
                     breakfast: {
                         text: document.getElementById("meal-brk-text").value.trim(),
-                        pro: parseFloat(document.getElementById("meal-brk-pro").value) || 0,
-                        fib: parseFloat(document.getElementById("meal-brk-fib").value) || 0
+                        pro: Math.round(parseFloat(document.getElementById("meal-brk-pro").value) || 0),
+                        fib: Math.round(parseFloat(document.getElementById("meal-brk-fib").value) || 0)
                     },
                     lunch: {
                         text: document.getElementById("meal-lun-text").value.trim(),
-                        pro: parseFloat(document.getElementById("meal-lun-pro").value) || 0,
-                        fib: parseFloat(document.getElementById("meal-lun-fib").value) || 0
+                        pro: Math.round(parseFloat(document.getElementById("meal-lun-pro").value) || 0),
+                        fib: Math.round(parseFloat(document.getElementById("meal-lun-fib").value) || 0)
                     },
                     tea: {
                         text: document.getElementById("meal-tea-text").value.trim(),
-                        pro: parseFloat(document.getElementById("meal-tea-pro").value) || 0,
-                        fib: parseFloat(document.getElementById("meal-tea-fib").value) || 0
+                        pro: Math.round(parseFloat(document.getElementById("meal-tea-pro").value) || 0),
+                        fib: Math.round(parseFloat(document.getElementById("meal-tea-fib").value) || 0)
                     },
                     dinner: {
                         text: document.getElementById("meal-din-text").value.trim(),
-                        pro: parseFloat(document.getElementById("meal-din-pro").value) || 0,
-                        fib: parseFloat(document.getElementById("meal-din-fib").value) || 0
+                        pro: Math.round(parseFloat(document.getElementById("meal-din-pro").value) || 0),
+                        fib: Math.round(parseFloat(document.getElementById("meal-din-fib").value) || 0)
                     },
                     supper: {
                         text: document.getElementById("meal-sup-text").value.trim(),
-                        pro: parseFloat(document.getElementById("meal-sup-pro").value) || 0,
-                        fib: parseFloat(document.getElementById("meal-sup-fib").value) || 0
+                        pro: Math.round(parseFloat(document.getElementById("meal-sup-pro").value) || 0),
+                        fib: Math.round(parseFloat(document.getElementById("meal-sup-fib").value) || 0)
                     }
                 },
                 macros: {
                     protein: totalPro,
                     fiber: totalFib,
-                    starch: parseFloat(document.getElementById("inp-starch-total").value) || 0,
-                    fat: parseFloat(document.getElementById("inp-fat-total").value) || 0
+                    starch: Math.round(parseFloat(document.getElementById("inp-starch-total").value) || 0),
+                    fat: Math.round(parseFloat(document.getElementById("inp-fat-total").value) || 0)
                 },
                 symptoms: [...appState.selectedSymptoms]
             };
@@ -2605,24 +3189,29 @@
             switchTab("report");
         }
 
-        /* ==================== 8. 五層連續平滑填滿三角形金字塔（精準防裁切 viewBox） ==================== */
+        /* ==================== 9. 五層連續平滑填滿三角形金字塔（蛋白質無條件進入 + 水份體重*30ml） ==================== */
         function computePyramidMetrics(data) {
+            // 1. 油脂類：標準 3 份
             const fatStd = 3;
             const fatActual = data.macros.fat || 0;
 
+            // 2. 全穀雜糧/澱粉：標準 4 份
             const starchStd = 4;
             const starchActual = data.macros.starch || 0;
 
+            // 3. 豆魚蛋肉/蛋白質：標準 Math.ceil((體重 * 1.2) / 7) 無條件進入法
             const weightNum = parseFloat(data.weight) || 50;
-            const proStd = Math.round(((weightNum * 1.2) / 7) * 10) / 10;
+            const proStd = Math.ceil((weightNum * 1.2) / 7);
             const proActual = data.macros.protein || 0;
 
+            // 4. 蔬菜水果/纖維質：標準 小孩 5 份 / 女 7 份 / 男 9 份
             let fiberStd = 7;
             if (data.sex === "小孩") fiberStd = 5;
             else if (data.sex === "男") fiberStd = 9;
             const fiberActual = data.macros.fiber || 0;
 
-            const waterStd = 2000;
+            // 5. 水份：標準 體重 * 30 ml
+            const waterStd = Math.round(weightNum * 30);
             const waterActual = data.waterMl || 0;
 
             function buildTierObj(leftTitle, rightSub, actual, std, unit, fillColor) {
@@ -2644,13 +3233,12 @@
             const tiers = computePyramidMetrics(data);
             const container = document.getElementById("pyramid-svg-box");
 
-            // 設定充足左右空間（左側 155px 放名稱與數據，中間 400px 三角形底寬，右側 185px 放比例或超標溢出條）
             const apexX = 355;
             const apexY = 18;
             const baseY = 348;
-            const totalH = baseY - apexY; // 330
-            const halfBaseW = 200;        // 底邊 155 ~ 555 (總寬 400)
-            const tierH = totalH / 5;     // 每層高 66
+            const totalH = baseY - apexY;
+            const halfBaseW = 200;
+            const tierH = totalH / 5;
 
             function getBoundsAtY(y) {
                 const ratio = (y - apexY) / totalH;
@@ -2681,10 +3269,8 @@
                     </clipPath>
                 `;
 
-                // 白色未達標準底層
                 layersSvg += `<polygon points="${polyPoints}" fill="#ffffff" />`;
 
-                // 達標填滿色塊（依實際比例從左至右填滿梯形/三角形）
                 const clampedRatio = Math.max(0, Math.min(1, tier.ratio));
                 if (clampedRatio > 0) {
                     const fillWidth = botB.width * clampedRatio;
@@ -2695,7 +3281,6 @@
                     `;
                 }
 
-                // 超過標準時，色塊向右突破右斜邊界呈現橘紅色溢出區
                 if (tier.ratio > 1) {
                     const overRatio = tier.ratio - 1;
                     const overflowW = Math.min(96, Math.max(20, botB.width * overRatio * 0.55));
@@ -2728,7 +3313,7 @@
             });
 
             container.innerHTML = `
-                <svg viewBox="0 0 740 368" xmlns="http://www.w3.org/2000/svg">
+                <svg viewBox="0 0 760 368" xmlns="http://www.w3.org/2000/svg">
                     <defs>${defsSvg}</defs>
                     ${layersSvg}
                     <polygon points="${apexX},${apexY} ${apexX - halfBaseW},${baseY} ${apexX + halfBaseW},${baseY}" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linejoin="round" />
@@ -2768,6 +3353,7 @@
                 ? `${data.height || "--"} cm / ${data.weight || "--"} kg`
                 : "未填";
             const waterSrcText = data.waterSources.length > 0 ? data.waterSources.join("、") : "未勾選";
+            const waterTarget = Math.round((parseFloat(data.weight) || 50) * 30);
 
             document.getElementById("report-summary-box").innerHTML = `
                 <div class="report-summary-grid">
@@ -2776,7 +3362,7 @@
                     <div><strong>身高體重：</strong>${escapeHtml(bodyText)}</div>
                     <div><strong>工作就寢：</strong>${escapeHtml(data.job || "未填")} ｜ ${escapeHtml(data.bedtime || "未填")}</div>
                     <div><strong>飲水來源：</strong>${escapeHtml(waterSrcText)}</div>
-                    <div><strong>每日喝水：</strong><strong>${data.waterMl} ml</strong>（勾選 ${data.symptoms.length} 項狀況）</div>
+                    <div><strong>每日喝水：</strong><strong>${data.waterMl} ml</strong>（建議 ${waterTarget} ml · 勾選 ${data.symptoms.length} 項）</div>
                 </div>
             `;
 
@@ -2831,37 +3417,37 @@
             const bottomUpTiers = [...tiers].reverse();
 
             let msg = `【全方位健康營養與飲食評估報告】\n`;
-            msg += `👤 諮詢對象：${clientName}（${data.date || "今日"}）\n`;
-            msg += `📋 身體數據：${data.sex} / ${data.age ? data.age + "歲 / " : ""}${data.height ? data.height + "cm / " : ""}${data.weight}kg\n`;
-            msg += `💧 飲水習慣：${data.waterSources.join("、") || "未填"}（每日 ${data.waterMl} ml）\n`;
-            msg += `\n🍽️【五餐飲食紀錄】\n`;
+            msg += `諮詢對象：${clientName}（${data.date || "今日"}）\n`;
+            msg += `身體數據：${data.sex} / ${data.age ? data.age + "歲 / " : ""}${data.height ? data.height + "cm / " : ""}${data.weight}kg\n`;
+            msg += `飲水習慣：${data.waterSources.join("、") || "未填"}（每日 ${data.waterMl} ml）\n`;
+            msg += `\n【五餐飲食紀錄】\n`;
             msg += `• 早餐：${data.meals.breakfast.text || "無"}（蛋白${data.meals.breakfast.pro}份 / 纖維${data.meals.breakfast.fib}份）\n`;
             msg += `• 午餐：${data.meals.lunch.text || "無"}（蛋白${data.meals.lunch.pro}份 / 纖維${data.meals.lunch.fib}份）\n`;
             msg += `• 下午茶：${data.meals.tea.text || "無"}（蛋白${data.meals.tea.pro}份 / 纖維${data.meals.tea.fib}份）\n`;
             msg += `• 晚餐：${data.meals.dinner.text || "無"}（蛋白${data.meals.dinner.pro}份 / 纖維${data.meals.dinner.fib}份）\n`;
             msg += `• 宵夜：${data.meals.supper.text || "無"}（蛋白${data.meals.supper.pro}份 / 纖維${data.meals.supper.fib}份）\n`;
 
-            msg += `\n🔺【均衡飲食金字塔評估】\n`;
+            msg += `\n【均衡飲食金字塔評估】\n`;
             bottomUpTiers.forEach(t => {
                 const statusStr = t.diff > 0
-                    ? `⚠️超出 +${t.diff}${t.unit}`
-                    : (t.diff === 0 ? `✅達標` : `📉不足 ${Math.abs(t.diff)}${t.unit}`);
+                    ? `超出 +${t.diff}${t.unit}`
+                    : (t.diff === 0 ? `達標` : `不足 ${Math.abs(t.diff)}${t.unit}`);
                 msg += `• ${t.leftTitle}：實際 ${t.actual}${t.unit} / 標準 ${t.std}${t.unit}（${statusStr}）\n`;
             });
 
             if (data.advice && data.advice.trim()) {
-                msg += `\n📝【本次諮詢建議】\n${data.advice.trim()}\n`;
+                msg += `\n【本次諮詢建議】\n${data.advice.trim()}\n`;
             }
 
             if (nutList.length > 0) {
-                msg += `\n💊【核心營養素補充建議】\n`;
+                msg += `\n【核心營養素補充建議】\n`;
                 nutList.forEach(n => {
-                    const tag = n.count >= 4 ? "🔥極度推薦" : (n.count >= 2 ? "⭐優先補充" : "●建議補充");
-                    msg += `${tag}｜${n.name}（${n.count}項關聯）\n👉 ${n.benefit}\n\n`;
+                    const tag = n.count >= 4 ? "極度推薦" : (n.count >= 2 ? "優先補充" : "建議補充");
+                    msg += `[${tag}] ${n.name}（${n.count}項關聯）\n→ ${n.benefit}\n\n`;
                 });
             }
 
-            msg += `✨ 重視飲食生活，就是重視生命！`;
+            msg += `重視飲食生活，就是重視生命！`;
 
             const ta = document.createElement("textarea");
             ta.value = msg;
@@ -2884,7 +3470,7 @@
             document.body.removeChild(ta);
         }
 
-        /* ==================== 9. 個案追蹤庫時間軸（直接輸入框 ＋ 即時儲存提示） ==================== */
+        /* ==================== 10. 歷史個案時間軸（純紫色框諮詢建議展示 + 雙行數值） ==================== */
         function renderClientProfiles() {
             const keyword = document.getElementById("search-client-input").value.trim().toLowerCase();
             const container = document.getElementById("clients-list-container");
@@ -2926,7 +3512,7 @@
                         </div>
                     </div>
                     <div class="client-header-actions">
-                        <button type="button" class="btn-sm btn-track">＋ 新增追蹤</button>
+                        <button type="button" class="btn-sm btn-track">帶入追蹤</button>
                         <button type="button" class="btn-sm btn-del-client">刪除</button>
                     </div>
                 `;
@@ -2969,7 +3555,7 @@
                             <div class="timeline-dot"></div>
                             <div class="timeline-card">
                                 <div class="timeline-top">
-                                    <span class="timeline-date">📅 ${escapeHtml(rec.date || "未填日期")} ${index === 0 ? "（最新）" : ""}</span>
+                                    <span class="timeline-date">${escapeHtml(rec.date || "未填日期")} ${index === 0 ? "（最新）" : ""}</span>
                                     <span style="font-size:0.74rem;color:var(--text-muted);font-weight:700;">勾選 ${symCount} 項</span>
                                 </div>
                                 <div class="timeline-summary">
@@ -2980,18 +3566,18 @@
                                 <div class="timeline-advice-box">
                                     <div class="timeline-advice-header">
                                         <div class="timeline-advice-title-wrap">
-                                            <span class="timeline-advice-label">📝 本次諮詢建議</span>
-                                            <span class="advice-saved-badge ${hasSavedAdvice ? "" : "hidden"}">✓ 已儲存</span>
+                                            <span class="timeline-advice-label">本次諮詢建議</span>
+                                            <span class="advice-saved-badge ${hasSavedAdvice ? "" : "hidden"}">已儲存</span>
                                         </div>
-                                        <button type="button" class="btn-advice-edit ${hasSavedAdvice ? "" : "hidden"}">✏️ 編輯</button>
-                                        <button type="button" class="btn-advice-save ${hasSavedAdvice ? "hidden" : ""}">💾 儲存建議</button>
+                                        <button type="button" class="btn-advice-edit ${hasSavedAdvice ? "" : "hidden"}">編輯</button>
+                                        <button type="button" class="btn-advice-save ${hasSavedAdvice ? "hidden" : ""}">儲存建議</button>
                                     </div>
                                     <div class="timeline-advice-saved-text ${hasSavedAdvice ? "" : "hidden"}">${escapeHtml(savedAdvice)}</div>
                                     <textarea class="timeline-advice-textarea ${hasSavedAdvice ? "hidden" : ""}" placeholder="在此輸入本次給客戶的飲食作息與營養調整建議...">${escapeHtml(savedAdvice)}</textarea>
                                 </div>
 
                                 <div class="timeline-btns">
-                                    <button type="button" class="btn-sm btn-primary btn-view-rep">檢視報告</button>
+                                    <button type="button" class="btn-sm btn-primary btn-view-rep">查看報告</button>
                                     <button type="button" class="btn-sm btn-secondary btn-edit-rec">載入編輯</button>
                                     <button type="button" class="btn-sm btn-danger-outline btn-del-rec">刪除</button>
                                 </div>
@@ -3028,7 +3614,7 @@
                                 badgeEl.classList.remove("hidden");
                                 taEl.classList.add("hidden");
                                 saveAdviceBtn.classList.add("hidden");
-                                showToast("✅ 諮詢建議已儲存");
+                                showToast("諮詢建議已儲存");
                             } else {
                                 savedTextEl.textContent = "";
                                 savedTextEl.classList.add("hidden");
@@ -3102,28 +3688,28 @@
 
             const m = rec.meals || {};
             document.getElementById("meal-brk-text").value = m.breakfast ? m.breakfast.text : "";
-            document.getElementById("meal-brk-pro").value = m.breakfast && m.breakfast.pro ? m.breakfast.pro : "";
-            document.getElementById("meal-brk-fib").value = m.breakfast && m.breakfast.fib ? m.breakfast.fib : "";
+            document.getElementById("meal-brk-pro").value = m.breakfast && m.breakfast.pro ? Math.round(m.breakfast.pro) : 0;
+            document.getElementById("meal-brk-fib").value = m.breakfast && m.breakfast.fib ? Math.round(m.breakfast.fib) : 0;
 
             document.getElementById("meal-lun-text").value = m.lunch ? m.lunch.text : "";
-            document.getElementById("meal-lun-pro").value = m.lunch && m.lunch.pro ? m.lunch.pro : "";
-            document.getElementById("meal-lun-fib").value = m.lunch && m.lunch.fib ? m.lunch.fib : "";
+            document.getElementById("meal-lun-pro").value = m.lunch && m.lunch.pro ? Math.round(m.lunch.pro) : 0;
+            document.getElementById("meal-lun-fib").value = m.lunch && m.lunch.fib ? Math.round(m.lunch.fib) : 0;
 
             document.getElementById("meal-tea-text").value = m.tea ? m.tea.text : "";
-            document.getElementById("meal-tea-pro").value = m.tea && m.tea.pro ? m.tea.pro : "";
-            document.getElementById("meal-tea-fib").value = m.tea && m.tea.fib ? m.tea.fib : "";
+            document.getElementById("meal-tea-pro").value = m.tea && m.tea.pro ? Math.round(m.tea.pro) : 0;
+            document.getElementById("meal-tea-fib").value = m.tea && m.tea.fib ? Math.round(m.tea.fib) : 0;
 
             document.getElementById("meal-din-text").value = m.dinner ? m.dinner.text : "";
-            document.getElementById("meal-din-pro").value = m.dinner && m.dinner.pro ? m.dinner.pro : "";
-            document.getElementById("meal-din-fib").value = m.dinner && m.dinner.fib ? m.dinner.fib : "";
+            document.getElementById("meal-din-pro").value = m.dinner && m.dinner.pro ? Math.round(m.dinner.pro) : 0;
+            document.getElementById("meal-din-fib").value = m.dinner && m.dinner.fib ? Math.round(m.dinner.fib) : 0;
 
             document.getElementById("meal-sup-text").value = m.supper ? m.supper.text : "";
-            document.getElementById("meal-sup-pro").value = m.supper && m.supper.pro ? m.supper.pro : "";
-            document.getElementById("meal-sup-fib").value = m.supper && m.supper.fib ? m.supper.fib : "";
+            document.getElementById("meal-sup-pro").value = m.supper && m.supper.pro ? Math.round(m.supper.pro) : 0;
+            document.getElementById("meal-sup-fib").value = m.supper && m.supper.fib ? Math.round(m.supper.fib) : 0;
 
             const mac = rec.macros || {};
-            document.getElementById("inp-starch-total").value = mac.starch !== undefined ? mac.starch : "";
-            document.getElementById("inp-fat-total").value = mac.fat !== undefined ? mac.fat : "";
+            document.getElementById("inp-starch-total").value = mac.starch !== undefined ? Math.round(mac.starch) : "";
+            document.getElementById("inp-fat-total").value = mac.fat !== undefined ? Math.round(mac.fat) : "";
             recalcDailyMacros();
 
             appState.selectedSymptoms = Array.isArray(rec.symptoms) ? [...rec.symptoms] : [];
@@ -3208,24 +3794,24 @@
             syncWaterChipsUI(null);
 
             document.getElementById("meal-brk-text").value = "";
-            document.getElementById("meal-brk-pro").value = "";
-            document.getElementById("meal-brk-fib").value = "";
+            document.getElementById("meal-brk-pro").value = 0;
+            document.getElementById("meal-brk-fib").value = 0;
 
             document.getElementById("meal-lun-text").value = "";
-            document.getElementById("meal-lun-pro").value = "";
-            document.getElementById("meal-lun-fib").value = "";
+            document.getElementById("meal-lun-pro").value = 0;
+            document.getElementById("meal-lun-fib").value = 0;
 
             document.getElementById("meal-tea-text").value = "";
-            document.getElementById("meal-tea-pro").value = "";
-            document.getElementById("meal-tea-fib").value = "";
+            document.getElementById("meal-tea-pro").value = 0;
+            document.getElementById("meal-tea-fib").value = 0;
 
             document.getElementById("meal-din-text").value = "";
-            document.getElementById("meal-din-pro").value = "";
-            document.getElementById("meal-din-fib").value = "";
+            document.getElementById("meal-din-pro").value = 0;
+            document.getElementById("meal-din-fib").value = 0;
 
             document.getElementById("meal-sup-text").value = "";
-            document.getElementById("meal-sup-pro").value = "";
-            document.getElementById("meal-sup-fib").value = "";
+            document.getElementById("meal-sup-pro").value = 0;
+            document.getElementById("meal-sup-fib").value = 0;
 
             document.getElementById("inp-starch-total").value = "";
             document.getElementById("inp-fat-total").value = "";
@@ -3281,7 +3867,7 @@
             showToast(`已刪除「${clientName}」檔案`);
         }
 
-        /* ==================== 10. 自訂 Modal 與 Toast 工具 ==================== */
+        /* ==================== 11. 自訂 Modal 與 Toast 工具 ==================== */
         function showAlertModal(title, message) {
             return new Promise(resolve => {
                 document.getElementById("modal-title").textContent = title;
